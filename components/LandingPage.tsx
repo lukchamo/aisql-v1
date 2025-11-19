@@ -307,29 +307,67 @@ const result2 = await client.query({
            </div>
            <div>
              <h4 className="text-white font-bold mb-4">Product</h4>
-             <ul className="space-y-2 text-slate-400 text-sm">
-               <li>Features</li>
-               <li>Pricing</li>
-               <li>Roadmap</li>
-               <li>Changelog</li>
+             <ul className="space-y-2 text-sm">
+               <li>
+                 <button onClick={() => onNavigate(View.PLAYGROUND)} className="text-slate-400 hover:text-white transition-colors">
+                   Features
+                 </button>
+               </li>
+               <li>
+                 <button onClick={() => onNavigate(View.DOCS)} className="text-slate-400 hover:text-white transition-colors">
+                   Pricing
+                 </button>
+               </li>
+               <li>
+                 <button onClick={() => onNavigate(View.ROADMAP)} className="text-slate-400 hover:text-white transition-colors">
+                   Roadmap
+                 </button>
+               </li>
+               <li>
+                 <a href="https://github.com/lukchamo/aisql-v1/releases" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">
+                   Changelog
+                 </a>
+               </li>
              </ul>
            </div>
            <div>
              <h4 className="text-white font-bold mb-4">Resources</h4>
-             <ul className="space-y-2 text-slate-400 text-sm">
-               <li>Documentation</li>
-               <li>API Reference</li>
-               <li>Community</li>
-               <li>GitHub</li>
+             <ul className="space-y-2 text-sm">
+               <li>
+                 <button onClick={() => onNavigate(View.DOCS)} className="text-slate-400 hover:text-white transition-colors">
+                   Documentation
+                 </button>
+               </li>
+               <li>
+                 <button onClick={() => onNavigate(View.DOCS)} className="text-slate-400 hover:text-white transition-colors">
+                   API Reference
+                 </button>
+               </li>
+               <li>
+                 <a href="https://github.com/lukchamo/aisql-v1/issues" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">
+                   Community
+                 </a>
+               </li>
+               <li>
+                 <a href="https://github.com/lukchamo/aisql-v1" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">
+                   GitHub
+                 </a>
+               </li>
              </ul>
            </div>
         </div>
         <div className="max-w-7xl mx-auto mt-12 pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center text-xs text-slate-600">
           <p>© 2025 AISQL Contracts. All rights reserved.</p>
           <div className="flex gap-6 mt-4 md:mt-0">
-            <span>Privacy Policy</span>
-            <span>Terms of Service</span>
-            <span>Cookie Policy</span>
+            <a href="https://github.com/lukchamo/aisql-v1#privacy-policy" target="_blank" rel="noopener noreferrer" className="hover:text-slate-400 transition-colors cursor-pointer">
+              Privacy Policy
+            </a>
+            <a href="https://github.com/lukchamo/aisql-v1#terms-of-use" target="_blank" rel="noopener noreferrer" className="hover:text-slate-400 transition-colors cursor-pointer">
+              Terms of Service
+            </a>
+            <a href="https://github.com/lukchamo/aisql-v1#privacy-policy" target="_blank" rel="noopener noreferrer" className="hover:text-slate-400 transition-colors cursor-pointer">
+              Cookie Policy
+            </a>
           </div>
         </div>
       </footer>
