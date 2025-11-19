@@ -112,9 +112,10 @@ export class AISQLClient {
     }
 
     // 2. Simulate Errors (Chaos Mode)
-    if (config?.errorRate && config.errorRate > 0) {
-      if (Math.random() < config.errorRate) {
-        throw new Error("[AISQL Simulation] Random API Error triggered by config.errorRate");
+    if (config && typeof config.errorRate === 'number' && config.errorRate > 0) {
+      const randomValue = Math.random();
+      if (randomValue < config.errorRate) {
+        throw new Error(`[AISQL Simulation] Random API Error (errorRate: ${(config.errorRate * 100).toFixed(0)}%) - Request failed due to chaos testing configuration.`);
       }
     }
 
