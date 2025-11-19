@@ -2,10 +2,9 @@
 import { GoogleGenAI } from "@google/genai";
 import { SimulationResponse, ExportType, SimulationConfig, GeminiModel } from "../types";
 
-const getAiClient = () => {
-  const apiKey = process.env.API_KEY;
+const getAiClient = (apiKey: string) => {
   if (!apiKey) {
-    throw new Error("API Key not found in environment variables. Please set process.env.API_KEY.");
+    throw new Error("API Key is required. Please enter your Gemini API key.");
   }
   return new GoogleGenAI({ apiKey });
 };
@@ -13,6 +12,7 @@ const getAiClient = () => {
 export const simulateApiRequest = async (
   intent: string,
   schema: string,
+  apiKey: string,
   contextId?: string,
   config?: SimulationConfig
 ): Promise<SimulationResponse> => {
@@ -35,8 +35,8 @@ export const simulateApiRequest = async (
   }
 
   try {
-    const ai = getAiClient();
-    
+    const ai = getAiClient(apiKey);
+
     const systemInstruction = `
       You are AISQL, an intelligent API simulation engine. 
       Your goal is to generate a valid JSON response based on a user's Natural Language Intent and a Typescript/Zod Schema.
@@ -122,10 +122,11 @@ export const simulateApiRequest = async (
 
 export const generateCodeExport = async (
   schema: string,
-  type: ExportType
+  type: ExportType,
+  apiKey: string
 ): Promise<string> => {
   try {
-    const ai = getAiClient();
+    const ai = getAiClient(apiKey);
     
     let prompt = "";
     if (type === 'OPENAPI') {

@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Play, RefreshCw, Copy, Save, Sparkles, AlertCircle, Code, Database, Settings2, Terminal, Check } from 'lucide-react';
+import { Play, RefreshCw, Copy, Save, Sparkles, AlertCircle, Code, Database, Settings2, Terminal, Check, Key, Eye, EyeOff } from 'lucide-react';
 import { simulateApiRequest } from '../services/geminiService';
 import { SimulationResponse, SimulationConfig, AVAILABLE_MODELS } from '../types';
 
@@ -9,16 +9,19 @@ interface PlaygroundProps {
   setIntent: (val: string) => void;
   schema: string;
   setSchema: (val: string) => void;
+  apiKey: string;
+  setApiKey: (val: string) => void;
 }
 
 type Tab = 'SIMULATOR' | 'INTEGRATION';
 
-export const Playground: React.FC<PlaygroundProps> = ({ intent, setIntent, schema, setSchema }) => {
+export const Playground: React.FC<PlaygroundProps> = ({ intent, setIntent, schema, setSchema, apiKey, setApiKey }) => {
   const [activeTab, setActiveTab] = useState<Tab>('SIMULATOR');
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState<SimulationResponse | null>(null);
   const [contextId, setContextId] = useState<string>("");
   const [copied, setCopied] = useState(false);
+  const [showApiKey, setShowApiKey] = useState(false);
 
   // Simulation Configuration
   const [config, setConfig] = useState<SimulationConfig>({
@@ -30,10 +33,21 @@ export const Playground: React.FC<PlaygroundProps> = ({ intent, setIntent, schem
 
   const handleSimulate = async () => {
     if (!intent.trim() || !schema.trim()) return;
-    
+
+    if (!apiKey.trim()) {
+      setResponse({
+        contextId: 'error',
+        data: null,
+        traceId: 'error',
+        metadata: { source: 'llm', confidence: 0, model: 'none' },
+        error: "API Key is required. Please enter your Gemini API key in the Integration & Config tab."
+      });
+      return;
+    }
+
     setLoading(true);
     // Pass the current configuration to the simulator
-    const result = await simulateApiRequest(intent, schema, contextId || undefined, config);
+    const result = await simulateApiRequest(intent, schema, apiKey, contextId || undefined, config);
     setResponse(result);
     if (result.contextId && result.contextId !== 'error') {
       setContextId(result.contextId);
@@ -321,6 +335,37 @@ async function fetchData() {
                     <span>Deterministic</span>
                     <span>Creative</span>
                   </div>
+                </div>
+
+                {/* API Key Input */}
+                <div className="mb-6">
+                  <div className="flex justify-between items-center mb-2">
+                    <label className="text-sm font-medium text-slate-300 flex items-center gap-2">
+                      <Key size={14} className="text-amber-400" />
+                      Gemini API Key
+                    </label>
+                    {apiKey && (
+                      <span className="text-xs text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded">Configured</span>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showApiKey ? "text" : "password"}
+                      value={apiKey}
+                      onChange={(e) => setApiKey(e.target.value)}
+                      placeholder="Enter your Gemini API key..."
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 pr-10 text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                    />
+                    <button
+                      onClick={() => setShowApiKey(!showApiKey)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                    >
+                      {showApiKey ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-2">
+                    Get your API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Google AI Studio</a>. Your key is stored locally and never sent to our servers.
+                  </p>
                 </div>
 
                 {/* Model Selector */}
