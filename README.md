@@ -383,7 +383,7 @@ Contributions are welcome! Please read our contributing guidelines before submit
 
 MIT License - see [LICENSE](LICENSE) for details.
 
-Copyright (c) 2024 Luis Carlos Charris Molina (Lucho con IA)
+Copyright (c) 2025 Luis Carlos Charris Molina (Lucho con IA)
 
 ---
 
@@ -417,6 +417,51 @@ AISQL Contracts respects your privacy:
 
 ---
 
+## Roadmap
+
+Our development roadmap for AISQL Contracts. Last updated: November 19, 2025.
+
+### Completed (Q3-Q4 2025)
+
+- [x] Core simulation engine with Gemini AI
+- [x] Zod schema validation and parsing
+- [x] Web Playground interface
+- [x] Export to OpenAPI, Prisma, and NestJS
+- [x] Multi-model support (Flash, Pro)
+- [x] Simulation configuration (latency, error rate, temperature)
+- [x] Contract management with version history
+- [x] Mobile responsive design
+- [x] In-app documentation
+
+### In Progress (Q4 2025)
+
+- [ ] **Caching System** - Cache responses for faster repeated queries
+- [ ] **Batch Requests** - Simulate multiple endpoints simultaneously
+- [ ] **Custom Prompts** - User-defined system instructions for AI
+- [ ] **Response History** - View and compare previous simulations
+
+### Planned (Q1 2026)
+
+- [ ] **Team Collaboration** - Share contracts and configurations
+- [ ] **GraphQL Support** - Generate GraphQL schemas and resolvers
+- [ ] **VS Code Extension** - Simulate APIs directly from your editor
+- [ ] **CI/CD Integration** - Automated contract testing in pipelines
+- [ ] **Webhook Simulation** - Test webhook payloads and events
+
+### Future (2026+)
+
+- [ ] **Self-hosted Option** - Deploy your own AISQL instance
+- [ ] **Multiple AI Providers** - Support for OpenAI, Anthropic, Mistral
+- [ ] **API Marketplace** - Share and discover community contracts
+- [ ] **Real-time Collaboration** - Live contract editing with teams
+- [ ] **Analytics Dashboard** - Track usage patterns and popular schemas
+
+### Feature Requests
+
+Have an idea? [Open an issue](https://github.com/lukchamo/aisql-v1/issues) with the `enhancement` label.
+
+---
+
 ## Links
 
 - [Live Demo](https://aisql-v1.vercel.app/)
@@ -432,5 +477,7 @@ AISQL Contracts respects your privacy:
 **AISQL Contracts** - Built with AI for developers
 
 Developed by **Luis Carlos Charris Molina** (Lucho con IA)
+
+[Demo](https://aisql-v1.vercel.app/) · [GitHub](https://github.com/lukchamo/aisql-v1) · [Issues](https://github.com/lukchamo/aisql-v1/issues)
 
 </div>
