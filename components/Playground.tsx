@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Play, RefreshCw, Copy, Save, Sparkles, AlertCircle, Code, Database, Settings2, Terminal, Check } from 'lucide-react';
 import { simulateApiRequest } from '../services/geminiService';
-import { SimulationResponse, SimulationConfig } from '../types';
+import { SimulationResponse, SimulationConfig, AVAILABLE_MODELS } from '../types';
 
 interface PlaygroundProps {
   intent: string;
@@ -24,7 +24,8 @@ export const Playground: React.FC<PlaygroundProps> = ({ intent, setIntent, schem
   const [config, setConfig] = useState<SimulationConfig>({
     latency: 300,
     errorRate: 0,
-    temperature: 0.4
+    temperature: 0.4,
+    model: 'gemini-2.5-flash'
   });
 
   const handleSimulate = async () => {
@@ -79,7 +80,8 @@ async function fetchData() {
       config: {
         latency: ${config.latency},    // Simulated network delay
         errorRate: ${config.errorRate},  // Chaos engineering (0-1)
-        temperature: ${config.temperature} // Creativity level
+        temperature: ${config.temperature}, // Creativity level
+        model: '${config.model}' // Gemini model
       }
     });
 
@@ -306,10 +308,10 @@ async function fetchData() {
                     <label className="text-sm font-medium text-slate-300">Temperature (Creativity)</label>
                     <span className="text-xs text-purple-400 font-mono bg-purple-400/10 px-2 py-1 rounded">{config.temperature}</span>
                   </div>
-                  <input 
-                    type="range" 
-                    min="0" 
-                    max="1" 
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
                     step="0.1"
                     value={config.temperature}
                     onChange={(e) => setConfig({...config, temperature: Number(e.target.value)})}
@@ -319,6 +321,25 @@ async function fetchData() {
                     <span>Deterministic</span>
                     <span>Creative</span>
                   </div>
+                </div>
+
+                {/* Model Selector */}
+                <div className="mb-6">
+                  <div className="flex justify-between items-center mb-2">
+                    <label className="text-sm font-medium text-slate-300">Gemini Model</label>
+                  </div>
+                  <select
+                    value={config.model}
+                    onChange={(e) => setConfig({...config, model: e.target.value as typeof config.model})}
+                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none cursor-pointer"
+                  >
+                    {AVAILABLE_MODELS.map((model) => (
+                      <option key={model} value={model}>
+                        {model}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-slate-500 mt-2">Select the Gemini model to use for generation. Flash models are faster, Pro models are more capable.</p>
                 </div>
               </div>
               

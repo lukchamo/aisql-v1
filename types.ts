@@ -59,8 +59,18 @@ export interface Contract {
   history: ContractVersion[];
 }
 
+export const AVAILABLE_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash',
+  'gemini-1.5-pro',
+] as const;
+
+export type GeminiModel = typeof AVAILABLE_MODELS[number];
+
 export interface SimulationConfig {
   latency: number;   // ms (0-5000)
   errorRate: number; // 0.0 - 1.0
   temperature: number; // 0.0 - 1.0
+  model: GeminiModel; // Gemini model to use
 }

@@ -1,6 +1,6 @@
 
 import { GoogleGenAI } from "@google/genai";
-import { SimulationResponse, ExportType, SimulationConfig } from "../types";
+import { SimulationResponse, ExportType, SimulationConfig, GeminiModel } from "../types";
 
 const getAiClient = () => {
   const apiKey = process.env.API_KEY;
@@ -62,9 +62,10 @@ export const simulateApiRequest = async (
     `;
 
     const startTime = performance.now();
+    const selectedModel = config?.model || 'gemini-2.5-flash';
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: selectedModel,
       contents: prompt,
       config: {
         systemInstruction: systemInstruction,
@@ -103,7 +104,7 @@ export const simulateApiRequest = async (
       metadata: {
         source: 'llm',
         confidence: 0.95,
-        model: 'gemini-2.5-flash',
+        model: selectedModel,
       }
     };
 
