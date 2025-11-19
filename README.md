@@ -4,7 +4,7 @@
 
 **Build APIs with Natural Language. Prototype 5x faster with AI-powered mock generation.**
 
-[![License: Free Use](https://img.shields.io/badge/License-Free%20Use-green.svg)](#license)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 [Live Demo](https://aisql-v1.vercel.app/) | [Documentation](#documentation) | [Library Package](./library/README.md)
 
@@ -24,6 +24,147 @@ AISQL Contracts is an AI-powered platform that simulates APIs from natural langu
 - **Simulation Controls**: Configure latency, error rates, and creativity levels
 - **Export to Production Code**: Generate OpenAPI specs, Prisma schemas, or NestJS controllers
 - **No Server Setup Required**: Your API key stays local and secure
+
+---
+
+## Why AISQL Contracts? The BFF Approach
+
+AISQL Contracts is designed with the **Backend for Frontend (BFF)** pattern in mind, making it an essential tool for modern frontend development.
+
+### What is BFF?
+
+The BFF pattern creates dedicated backend services tailored to specific frontend needs. Instead of a generic API serving all clients, each frontend (web, mobile, desktop) gets its own optimized backend layer.
+
+### Why This Matters for Frontend Developers
+
+1. **Rapid Prototyping Without Backend Dependencies**
+   - Start building your UI immediately without waiting for backend APIs
+   - Define your ideal data contracts and simulate responses instantly
+   - Iterate on data structures without backend coordination
+
+2. **Contract-First Development**
+   - Define Zod schemas that serve as contracts between frontend and backend
+   - Ensure type safety from API response to UI component
+   - Export contracts to share with backend teams (OpenAPI, Prisma, NestJS)
+
+3. **Realistic Mock Data for Testing**
+   - Generate contextually relevant data based on natural language
+   - Test edge cases with configurable error rates and latencies
+   - No more Lorem Ipsum - get realistic, domain-specific data
+
+4. **Frontend-Driven API Design**
+   - Design APIs based on what your UI actually needs
+   - Avoid over-fetching or under-fetching data
+   - Create optimized payloads for your specific use case
+
+### The BFF Workflow with AISQL
+
+```
+┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
+│   Define Zod    │ --> │  Simulate with   │ --> │  Export to      │
+│   Contract      │     │  Natural Language│     │  Production     │
+└─────────────────┘     └──────────────────┘     └─────────────────┘
+        │                        │                        │
+   Type Safety           Realistic Data            OpenAPI/Prisma
+   Frontend-First        Instant Testing          Backend Ready
+```
+
+---
+
+## Use Cases
+
+### 1. Frontend Development & Prototyping
+
+**Scenario**: You're building a new e-commerce feature but the backend API isn't ready yet.
+
+```typescript
+// Define what you need
+const intent = "Get 10 trending products with reviews and ratings";
+const schema = ProductListSchema;
+
+// Get realistic mock data instantly
+const { data } = await simulate(intent, schema);
+```
+
+**Benefits**: Start UI development immediately, test with realistic data, validate UX before backend is complete.
+
+### 2. API Design & Documentation
+
+**Scenario**: You need to propose a new API endpoint to your backend team.
+
+```typescript
+// Design the contract
+const OrderSchema = z.object({
+  orderId: z.string().uuid(),
+  items: z.array(ProductSchema),
+  shipping: ShippingSchema,
+  payment: PaymentSchema
+});
+
+// Export to OpenAPI
+exportToOpenAPI(OrderSchema);
+```
+
+**Benefits**: Create clear API specifications, generate documentation automatically, align frontend and backend teams.
+
+### 3. Testing & QA
+
+**Scenario**: You need to test how your app handles various data states.
+
+```typescript
+// Test happy path
+simulate("Get 5 orders with delivered status", OrderSchema);
+
+// Test edge cases
+simulate("Get empty cart for new user", CartSchema);
+simulate("Get order with failed payment", OrderSchema, { errorRate: 0.5 });
+```
+
+**Benefits**: Test real-world scenarios, validate error handling, ensure UI resilience.
+
+### 4. Demo & Presentations
+
+**Scenario**: You need to demo a feature to stakeholders but don't have production data.
+
+```typescript
+// Generate compelling demo data
+simulate("Get top 10 enterprise customers with high revenue", CustomerSchema);
+simulate("Show analytics dashboard with growth trends", AnalyticsSchema);
+```
+
+**Benefits**: Create impressive demos, show realistic scenarios, validate product concepts.
+
+### 5. Education & Learning
+
+**Scenario**: Teaching API concepts or learning new frameworks.
+
+```typescript
+// Learn API patterns with instant feedback
+simulate("Create a REST-like user resource", UserSchema);
+simulate("Paginated list with cursor-based pagination", PaginatedSchema);
+```
+
+**Benefits**: Instant feedback loop, experiment with data structures, learn without infrastructure setup.
+
+### 6. Hackathons & MVPs
+
+**Scenario**: Building a product quickly with limited time and resources.
+
+```typescript
+// Rapid development without backend setup
+const mvpSchemas = {
+  users: UserSchema,
+  products: ProductSchema,
+  orders: OrderSchema
+};
+
+// Simulate entire backend in minutes
+Object.entries(mvpSchemas).forEach(([name, schema]) => {
+  simulate(`Get sample ${name} data`, schema);
+});
+```
+
+**Benefits**: Ship faster, focus on user experience, validate ideas quickly.
 
 ---
 
@@ -240,18 +381,9 @@ Contributions are welcome! Please read our contributing guidelines before submit
 
 ## License
 
-### Free Use License
+MIT License - see [LICENSE](LICENSE) for details.
 
-This software is provided under a **Free Use License**. You are free to:
-
-- Use this software for any purpose (personal, commercial, educational)
-- Copy, modify, and distribute this software
-- Include this software in your own projects
-
-**Conditions:**
-
-- Attribution to the original author is appreciated but not required
-- The software is provided "as is" without warranty of any kind
+Copyright (c) 2024 Luis Carlos Charris Molina (Lucho con IA)
 
 ---
 
