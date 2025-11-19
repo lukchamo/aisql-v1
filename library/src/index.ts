@@ -1,2 +1,2 @@
-export { AISQLClient } from './client';
+export { AISQLClient, generateZodSchema } from './client';
 export * from './types';

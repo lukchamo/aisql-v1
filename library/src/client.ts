@@ -2,7 +2,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { zodToJsonSchema } from "zod-to-json-schema";
-import { AISQLConfig, RequestParams, AISQLResponse } from "./types";
+import { AISQLConfig, RequestParams, AISQLResponse, GenerateSchemaConfig } from "./types";
 
 export class AISQLClient {
   private ai: GoogleGenAI;
@@ -15,6 +15,49 @@ export class AISQLClient {
     }
     this.ai = new GoogleGenAI({ apiKey });
     this.projectMetadata = config.projectMetadata || {};
+  }
+
+  /**
+   * Generate a Zod schema from a natural language description.
+   */
+  async generateSchema(
+    description: string,
+    config?: GenerateSchemaConfig
+  ): Promise<string> {
+    const systemInstruction = `
+      You are a Zod schema generator. Your goal is to create valid Zod schemas based on the user's natural language description.
+
+      Rules:
+      1. Generate ONLY the Zod schema code, nothing else.
+      2. Use proper Zod syntax with z.object(), z.string(), z.number(), z.array(), etc.
+      3. Include appropriate validations like .min(), .max(), .email(), .url() when they make sense.
+      4. Add .optional() for fields that are logically optional.
+      5. Use descriptive field names in camelCase.
+      6. For arrays of objects, define the object structure inline or as a separate schema.
+      7. Do not include imports or variable declarations - just the schema definition starting with z.object().
+      8. Do not include markdown formatting or code blocks.
+      9. Make the schema realistic and practical for API development.
+    `;
+
+    try {
+      const response = await this.ai.models.generateContent({
+        model: config?.model || 'gemini-2.5-flash',
+        contents: `Generate a Zod schema for: ${description}`,
+        config: {
+          systemInstruction,
+          temperature: config?.temperature ?? 0.3,
+        }
+      });
+
+      let text = response.text || "z.object({})";
+
+      // Cleanup markdown if present
+      text = text.replace(/```(typescript|javascript|ts|js)?/g, '').replace(/```/g, '');
+
+      return text.trim();
+    } catch (error: any) {
+      throw new Error(`Schema Generation Error: ${error.message || "Failed to generate schema"}`);
+    }
   }
 
   /**
@@ -122,5 +165,56 @@ export class AISQLClient {
       // Pass through other errors
       throw error;
     }
+  }
+}
+
+/**
+ * Standalone function to generate a Zod schema from natural language.
+ * Use this when you don't need the full AISQLClient.
+ */
+export async function generateZodSchema(
+  description: string,
+  apiKey: string,
+  config?: GenerateSchemaConfig
+): Promise<string> {
+  if (!apiKey) {
+    throw new Error("API Key is required.");
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
+
+  const systemInstruction = `
+    You are a Zod schema generator. Your goal is to create valid Zod schemas based on the user's natural language description.
+
+    Rules:
+    1. Generate ONLY the Zod schema code, nothing else.
+    2. Use proper Zod syntax with z.object(), z.string(), z.number(), z.array(), etc.
+    3. Include appropriate validations like .min(), .max(), .email(), .url() when they make sense.
+    4. Add .optional() for fields that are logically optional.
+    5. Use descriptive field names in camelCase.
+    6. For arrays of objects, define the object structure inline or as a separate schema.
+    7. Do not include imports or variable declarations - just the schema definition starting with z.object().
+    8. Do not include markdown formatting or code blocks.
+    9. Make the schema realistic and practical for API development.
+  `;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: config?.model || 'gemini-2.5-flash',
+      contents: `Generate a Zod schema for: ${description}`,
+      config: {
+        systemInstruction,
+        temperature: config?.temperature ?? 0.3,
+      }
+    });
+
+    let text = response.text || "z.object({})";
+
+    // Cleanup markdown if present
+    text = text.replace(/```(typescript|javascript|ts|js)?/g, '').replace(/```/g, '');
+
+    return text.trim();
+  } catch (error: any) {
+    throw new Error(`Schema Generation Error: ${error.message || "Failed to generate schema"}`);
   }
 }

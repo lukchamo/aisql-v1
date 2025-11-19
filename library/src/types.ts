@@ -11,6 +11,11 @@ export interface SimulationConfig {
   temperature?: number; // 0.0 - 1.0
 }
 
+export interface GenerateSchemaConfig {
+  model?: string;      // Gemini model to use
+  temperature?: number; // 0.0 - 1.0
+}
+
 export interface RequestParams<T extends z.ZodType> {
   intention: string;
   contract: T;
