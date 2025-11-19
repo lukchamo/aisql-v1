@@ -1,0 +1,5 @@
+{
+  "name": "AISQL Contracts",
+  "description": "An AI-powered platform that simulates APIs from natural language intents and typed contracts.",
+  "requestFramePermissions": []
+}

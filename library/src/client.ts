@@ -1,0 +1,126 @@
+
+import { GoogleGenAI } from "@google/genai";
+import { z } from "zod";
+import { zodToJsonSchema } from "zod-to-json-schema";
+import { AISQLConfig, RequestParams, AISQLResponse } from "./types";
+
+export class AISQLClient {
+  private ai: GoogleGenAI;
+  private projectMetadata: Record<string, any>;
+
+  constructor(config: AISQLConfig = {}) {
+    const apiKey = config.apiKey || process.env.AISQL_API_KEY || process.env.API_KEY;
+    if (!apiKey) {
+      throw new Error("API Key is required. Set AISQL_API_KEY env var or pass in constructor.");
+    }
+    this.ai = new GoogleGenAI({ apiKey });
+    this.projectMetadata = config.projectMetadata || {};
+  }
+
+  /**
+   * Request data based on natural language intention and a Zod contract.
+   */
+  async request<T extends z.ZodType>(
+    params: RequestParams<T>
+  ): Promise<AISQLResponse<z.infer<T>>> {
+    const { intention, contract, contextId, config } = params;
+
+    // 1. Simulate Latency
+    if (config?.latency && config.latency > 0) {
+      await new Promise(resolve => setTimeout(resolve, config.latency));
+    }
+
+    // 2. Simulate Errors (Chaos Mode)
+    if (config?.errorRate && config.errorRate > 0) {
+      if (Math.random() < config.errorRate) {
+        throw new Error("[AISQL Simulation] Random API Error triggered by config.errorRate");
+      }
+    }
+
+    // 3. Generate JSON Schema from Zod to guide the LLM
+    // Cast to any to avoid type mismatch between generic T and what zodToJsonSchema expects
+    const jsonSchema = zodToJsonSchema(contract as any, "response");
+    const schemaString = JSON.stringify(jsonSchema, null, 2);
+
+    const systemInstruction = `
+      You are AISQL, an intelligent API simulation engine.
+      Generate a valid JSON response that strictly adheres to the provided JSON Schema.
+      
+      Project Context: ${JSON.stringify(this.projectMetadata)}
+      
+      Rules:
+      1. Return ONLY the JSON object.
+      2. Do not wrap in markdown code blocks.
+      3. Ensure all data is realistic and relevant to the intent.
+    `;
+
+    const prompt = `
+      Context ID: ${contextId || 'NEW_SESSION'}
+      User Intention: "${intention}"
+      
+      Required JSON Schema:
+      ${schemaString}
+      
+      Generate response:
+    `;
+
+    try {
+      const response = await this.ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: prompt,
+        config: {
+          systemInstruction,
+          temperature: config?.temperature ?? 0.4,
+          responseMimeType: "application/json"
+        }
+      });
+
+      let responseText = response.text;
+      if (!responseText) {
+        throw new Error("AI returned an empty response. This might be due to safety filters or model issues.");
+      }
+
+      // Cleanup potential markdown formatting if the model ignores system instructions
+      if (responseText.includes("```")) {
+        responseText = responseText.replace(/```json/g, "").replace(/```/g, "").trim();
+      }
+
+      // 4. Parse and Validate
+      let rawData;
+      try {
+        rawData = JSON.parse(responseText);
+      } catch (jsonError) {
+        throw new Error(`JSON Parse Error: Failed to parse AI response.\nRaw Output: ${responseText.substring(0, 200)}...`);
+      }
+      
+      // Zod Validation (Runtime check)
+      const validatedData = contract.parse(rawData);
+
+      return {
+        data: validatedData,
+        contextId: contextId || `ctx_${Math.random().toString(36).substring(2, 9)}`,
+        traceId: `trc_${Math.random().toString(36).substring(2, 12)}`,
+        metadata: {
+          source: 'llm',
+          confidence: 0.95,
+          model: 'gemini-2.5-flash'
+        }
+      };
+
+    } catch (error: any) {
+      // Enhance error message for developers
+      if (error instanceof z.ZodError) {
+        const formattedIssues = error.issues.map((issue) => 
+           `• [${issue.path.join('.') || 'root'}]: ${issue.message}`
+        ).join('\n');
+
+        throw new Error(
+          `Contract Violation (Zod Validation Failed):\n${formattedIssues}\n\nThis usually means the AI generated data that doesn't match your schema. Try adding .describe() to your Zod fields to guide the AI.`
+        );
+      }
+      
+      // Pass through other errors
+      throw error;
+    }
+  }
+}
