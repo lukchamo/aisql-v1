@@ -295,8 +295,8 @@ const result2 = await client.query({
 
       {/* Footer */}
       <footer className="border-t border-slate-800 py-16 px-6 bg-[#0b101e]">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-12">
-           <div className="col-span-2">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
+           <div className="md:col-span-2">
              <div className="flex items-center gap-2 mb-6">
                <div className="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-lg"></div>
                <span className="text-xl font-bold text-white">AISQL</span>
@@ -306,31 +306,50 @@ const result2 = await client.query({
              </p>
            </div>
            <div>
-             <h4 className="text-white font-bold mb-4">Product</h4>
-             <ul className="space-y-2 text-slate-400 text-sm">
-               <li>Features</li>
-               <li>Pricing</li>
-               <li>Roadmap</li>
-               <li>Changelog</li>
-             </ul>
-           </div>
-           <div>
-             <h4 className="text-white font-bold mb-4">Resources</h4>
-             <ul className="space-y-2 text-slate-400 text-sm">
-               <li>Documentation</li>
-               <li>API Reference</li>
-               <li>Community</li>
-               <li>GitHub</li>
+             <h4 className="text-white font-bold mb-4">Links</h4>
+             <ul className="space-y-2 text-sm">
+               <li>
+                 <button
+                   onClick={() => onNavigate(View.DOCS)}
+                   className="text-slate-400 hover:text-white transition-colors"
+                 >
+                   Documentation
+                 </button>
+               </li>
+               <li>
+                 <button
+                   onClick={() => onNavigate(View.ROADMAP)}
+                   className="text-slate-400 hover:text-white transition-colors"
+                 >
+                   Roadmap
+                 </button>
+               </li>
+               <li>
+                 <a
+                   href="https://github.com/lukchamo/aisql-v1"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   className="text-slate-400 hover:text-white transition-colors"
+                 >
+                   GitHub
+                 </a>
+               </li>
              </ul>
            </div>
         </div>
         <div className="max-w-7xl mx-auto mt-12 pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center text-xs text-slate-600">
           <p>© 2025 AISQL Contracts. All rights reserved.</p>
-          <div className="flex gap-6 mt-4 md:mt-0">
-            <span>Privacy Policy</span>
-            <span>Terms of Service</span>
-            <span>Cookie Policy</span>
-          </div>
+          <p className="mt-4 md:mt-0">
+            Created by{' '}
+            <a
+              href="https://github.com/lukchamo"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-400 hover:text-white transition-colors"
+            >
+              lukchamo
+            </a>
+          </p>
         </div>
       </footer>
     </div>
