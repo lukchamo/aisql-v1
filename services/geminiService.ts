@@ -21,15 +21,20 @@ export const simulateApiRequest = async (
     await new Promise(resolve => setTimeout(resolve, config.latency));
   }
 
-  // 2. Simulate Random Errors
-  if (config?.errorRate && config.errorRate > 0) {
-    if (Math.random() < config.errorRate) {
+  // 2. Simulate Random Errors based on errorRate configuration
+  if (config && typeof config.errorRate === 'number' && config.errorRate > 0) {
+    const randomValue = Math.random();
+    if (randomValue < config.errorRate) {
       return {
-        contextId: contextId || 'error',
+        contextId: contextId || `err_ctx_${Math.random().toString(36).substring(2, 9)}`,
         data: null,
         traceId: `err_${Math.random().toString(36).substring(2, 9)}`,
-        metadata: { source: 'llm', confidence: 0, model: 'simulated-failure' },
-        error: "Simulated API Error based on errorRate configuration."
+        metadata: {
+          source: 'llm',
+          confidence: 0,
+          model: 'simulated-failure'
+        },
+        error: `Simulated API Error (errorRate: ${(config.errorRate * 100).toFixed(0)}%) - Request failed due to chaos testing configuration.`
       };
     }
   }
