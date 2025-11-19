@@ -21,44 +21,44 @@ const recentTraces: Trace[] = [
 ];
 
 const StatCard = ({ title, value, icon: Icon, trend, color }: any) => (
-  <div className="bg-surface border border-slate-700 p-6 rounded-xl shadow-sm">
+  <div className="bg-surface border border-slate-700 p-3 sm:p-6 rounded-xl shadow-sm">
     <div className="flex justify-between items-start">
       <div>
-        <p className="text-slate-400 text-sm font-medium">{title}</p>
-        <h3 className="text-2xl font-bold text-white mt-2">{value}</h3>
+        <p className="text-slate-400 text-xs sm:text-sm font-medium">{title}</p>
+        <h3 className="text-lg sm:text-2xl font-bold text-white mt-1 sm:mt-2">{value}</h3>
       </div>
-      <div className={`p-3 rounded-lg bg-opacity-10 ${color}`}>
-        <Icon size={20} className={color.replace('bg-', 'text-').replace('/10', '')} />
+      <div className={`p-2 sm:p-3 rounded-lg bg-opacity-10 ${color}`}>
+        <Icon size={16} className={`sm:w-5 sm:h-5 ${color.replace('bg-', 'text-').replace('/10', '')}`} />
       </div>
     </div>
-    <div className="mt-4 flex items-center">
-      <span className="text-emerald-400 text-xs font-medium flex items-center">
+    <div className="mt-2 sm:mt-4 flex items-center">
+      <span className="text-emerald-400 text-[10px] sm:text-xs font-medium flex items-center">
         {trend}
       </span>
-      <span className="text-slate-500 text-xs ml-2">vs last 24h</span>
+      <span className="text-slate-500 text-[10px] sm:text-xs ml-1 sm:ml-2 hidden sm:inline">vs last 24h</span>
     </div>
   </div>
 );
 
 export const Dashboard: React.FC = () => {
   return (
-    <div className="p-8 space-y-8 animate-fade-in max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 animate-fade-in max-w-7xl mx-auto">
       <header>
-        <h1 className="text-3xl font-bold text-white">Dashboard</h1>
-        <p className="text-slate-400 mt-1">Real-time metrics for your AISQL Contracts</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-white">Dashboard</h1>
+        <p className="text-slate-400 mt-1 text-sm sm:text-base">Real-time metrics for your AISQL Contracts</p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         <StatCard title="Total Requests" value="14,203" icon={Activity} trend="+12.5%" color="bg-primary/10 text-primary" />
         <StatCard title="Avg Latency" value="342ms" icon={Clock} trend="-8.1%" color="bg-accent/10 text-accent" />
         <StatCard title="Cache Hit Rate" value="68.4%" icon={Database} trend="+2.4%" color="bg-emerald-500/10 text-emerald-500" />
         <StatCard title="Validation Success" value="99.1%" icon={CheckCircle} trend="+0.2%" color="bg-secondary/10 text-secondary" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-surface border border-slate-700 rounded-xl p-6">
-          <h3 className="text-lg font-semibold text-white mb-6">Request Volume & Latency</h3>
-          <div className="h-[300px] w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="lg:col-span-2 bg-surface border border-slate-700 rounded-xl p-4 sm:p-6">
+          <h3 className="text-base sm:text-lg font-semibold text-white mb-4 sm:mb-6">Request Volume & Latency</h3>
+          <div className="h-[200px] sm:h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={data}>
                 <defs>
@@ -80,30 +80,30 @@ export const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-surface border border-slate-700 rounded-xl p-6">
-          <h3 className="text-lg font-semibold text-white mb-4">Recent Traces</h3>
-          <div className="space-y-4">
+        <div className="bg-surface border border-slate-700 rounded-xl p-4 sm:p-6">
+          <h3 className="text-base sm:text-lg font-semibold text-white mb-3 sm:mb-4">Recent Traces</h3>
+          <div className="space-y-3 sm:space-y-4">
             {recentTraces.map((trace) => (
-              <div key={trace.id} className="flex items-center justify-between p-3 hover:bg-slate-700/50 rounded-lg transition-colors border border-transparent hover:border-slate-600">
-                <div className="flex items-center gap-3">
-                  <div className={`w-2 h-2 rounded-full ${trace.status === 'success' ? 'bg-emerald-500' : 'bg-red-500'}`} />
-                  <div>
-                    <p className="text-sm text-white font-medium truncate w-32">{trace.intent}</p>
-                    <div className="flex gap-2 text-xs text-slate-500">
+              <div key={trace.id} className="flex items-center justify-between p-2 sm:p-3 hover:bg-slate-700/50 rounded-lg transition-colors border border-transparent hover:border-slate-600">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className={`w-2 h-2 rounded-full flex-shrink-0 ${trace.status === 'success' ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm text-white font-medium truncate max-w-[100px] sm:max-w-[120px]">{trace.intent}</p>
+                    <div className="flex gap-1 sm:gap-2 text-[10px] sm:text-xs text-slate-500">
                       <span>{trace.timestamp}</span>
-                      <span>•</span>
-                      <span className="uppercase">{trace.source}</span>
+                      <span className="hidden sm:inline">•</span>
+                      <span className="uppercase hidden sm:inline">{trace.source}</span>
                     </div>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm text-slate-300">{trace.latency}ms</p>
-                  <p className="text-xs text-slate-500">{Math.round(trace.confidence * 100)}% conf</p>
+                <div className="text-right flex-shrink-0">
+                  <p className="text-xs sm:text-sm text-slate-300">{trace.latency}ms</p>
+                  <p className="text-[10px] sm:text-xs text-slate-500">{Math.round(trace.confidence * 100)}%</p>
                 </div>
               </div>
             ))}
           </div>
-          <button className="w-full mt-6 py-2 text-sm text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors">
+          <button className="w-full mt-4 sm:mt-6 py-2 text-xs sm:text-sm text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors">
             View all traces
           </button>
         </div>

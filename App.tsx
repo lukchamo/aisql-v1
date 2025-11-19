@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { LayoutDashboard, PlayCircle, FileJson, Settings, Sparkles, Download, Menu, Github, BookOpen, Home } from 'lucide-react';
+import { LayoutDashboard, PlayCircle, FileJson, Settings, Sparkles, Download, Menu, Github, BookOpen, Home, X } from 'lucide-react';
 import { Dashboard } from './components/Dashboard';
 import { Playground } from './components/Playground';
 import { ExportModal } from './components/ExportModal';
@@ -130,6 +130,7 @@ export const UserProfileSchema = z.object({
 export default function App() {
   const [currentView, setCurrentView] = useState<View>(View.HOME);
   const [showExportModal, setShowExportModal] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Lifted State for global access
   const [intent, setIntent] = useState(DEFAULT_INTENT);
@@ -137,6 +138,12 @@ export default function App() {
   const [contracts, setContracts] = useState<Contract[]>(INITIAL_CONTRACTS);
   const [geminiApiKey, setGeminiApiKey] = useState<string>("");
   const [aisqlApiKey, setAisqlApiKey] = useState<string>("");
+
+  // Close sidebar on navigation (mobile)
+  const handleNavigation = (view: View) => {
+    setCurrentView(view);
+    setSidebarOpen(false);
+  };
 
   const handleLoadContract = (contract: Contract) => {
     setSchema(contract.schema);
@@ -175,63 +182,95 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex bg-background text-slate-200 font-sans selection:bg-primary/30 selection:text-white">
-      
+
+      {/* Mobile Header */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 h-14 bg-[#0b101e] border-b border-slate-800 flex items-center justify-between px-4 z-30">
+        <div className="flex items-center gap-3" onClick={() => handleNavigation(View.HOME)}>
+          <div className="w-7 h-7 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center">
+            <Sparkles className="text-white" size={14} />
+          </div>
+          <h1 className="font-bold text-sm text-white">AISQL</h1>
+        </div>
+        <button
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          className="p-2 text-slate-400 hover:text-white transition-colors"
+        >
+          {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div
+          className="lg:hidden fixed inset-0 bg-black/60 z-20"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-64 border-r border-slate-800 bg-[#0b101e] flex flex-col fixed h-full z-10">
-        <div className="p-6 flex items-center gap-3 cursor-pointer" onClick={() => setCurrentView(View.HOME)}>
+      <aside className={`
+        w-64 border-r border-slate-800 bg-[#0b101e] flex flex-col fixed h-full z-20
+        transform transition-transform duration-300 ease-in-out
+        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+        lg:translate-x-0
+      `}>
+        <div className="p-6 flex items-center gap-3 cursor-pointer hidden lg:flex" onClick={() => handleNavigation(View.HOME)}>
           <div className="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center shadow-lg shadow-primary/20">
             <Sparkles className="text-white" size={18} />
           </div>
           <h1 className="font-bold text-lg tracking-tight text-white">AISQL <span className="font-normal text-slate-400">Contracts</span></h1>
         </div>
 
-        <div className="flex-1 px-4 py-4">
+        {/* Mobile spacer for header */}
+        <div className="h-14 lg:hidden" />
+
+        <div className="flex-1 px-4 py-4 overflow-y-auto">
           <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">Platform</p>
-          <SidebarItem 
-            icon={Home} 
-            label="Home" 
-            active={currentView === View.HOME} 
-            onClick={() => setCurrentView(View.HOME)}
+          <SidebarItem
+            icon={Home}
+            label="Home"
+            active={currentView === View.HOME}
+            onClick={() => handleNavigation(View.HOME)}
           />
-          <SidebarItem 
-            icon={LayoutDashboard} 
-            label="Dashboard" 
-            active={currentView === View.DASHBOARD} 
-            onClick={() => setCurrentView(View.DASHBOARD)}
+          <SidebarItem
+            icon={LayoutDashboard}
+            label="Dashboard"
+            active={currentView === View.DASHBOARD}
+            onClick={() => handleNavigation(View.DASHBOARD)}
           />
-          <SidebarItem 
-            icon={PlayCircle} 
-            label="Playground" 
-            active={currentView === View.PLAYGROUND} 
-            onClick={() => setCurrentView(View.PLAYGROUND)}
+          <SidebarItem
+            icon={PlayCircle}
+            label="Playground"
+            active={currentView === View.PLAYGROUND}
+            onClick={() => handleNavigation(View.PLAYGROUND)}
           />
-          <SidebarItem 
-            icon={FileJson} 
-            label="Contracts" 
-            active={currentView === View.EXPORTS} 
-            onClick={() => setCurrentView(View.EXPORTS)}
+          <SidebarItem
+            icon={FileJson}
+            label="Contracts"
+            active={currentView === View.EXPORTS}
+            onClick={() => handleNavigation(View.EXPORTS)}
           />
 
           <div className="my-6 border-t border-slate-800" />
 
           <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">Resources</p>
-          <SidebarItem 
-            icon={BookOpen} 
-            label="Documentation" 
+          <SidebarItem
+            icon={BookOpen}
+            label="Documentation"
             active={currentView === View.DOCS}
-            onClick={() => setCurrentView(View.DOCS)}
+            onClick={() => handleNavigation(View.DOCS)}
           />
-          <SidebarItem 
-            icon={Download} 
-            label="Export Code" 
+          <SidebarItem
+            icon={Download}
+            label="Export Code"
             active={false}
-            onClick={() => setShowExportModal(true)}
+            onClick={() => { setShowExportModal(true); setSidebarOpen(false); }}
           />
-          <SidebarItem 
-            icon={Settings} 
-            label="Settings" 
-            active={currentView === View.SETTINGS} 
-            onClick={() => setCurrentView(View.SETTINGS)}
+          <SidebarItem
+            icon={Settings}
+            label="Settings"
+            active={currentView === View.SETTINGS}
+            onClick={() => handleNavigation(View.SETTINGS)}
           />
         </div>
 
@@ -249,7 +288,7 @@ export default function App() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 ml-64 min-h-screen bg-background relative">
+      <main className="flex-1 lg:ml-64 min-h-screen bg-background relative pt-14 lg:pt-0">
         {/* Background Gradients (visible on dashboard/playground but overridden by landing page styling) */}
         {currentView !== View.HOME && (
            <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-slate-900 via-slate-900 to-transparent opacity-50 pointer-events-none" />

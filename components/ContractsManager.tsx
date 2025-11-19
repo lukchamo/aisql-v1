@@ -93,15 +93,15 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({ contracts, o
   };
 
   return (
-    <div className="h-full flex bg-background overflow-hidden">
+    <div className="h-full flex flex-col lg:flex-row bg-background overflow-hidden">
       {/* Sidebar List */}
-      <div className="w-80 border-r border-slate-800 bg-[#0b101e] flex flex-col flex-shrink-0">
-        <div className="p-4 border-b border-slate-800">
+      <div className="w-full lg:w-80 border-b lg:border-b-0 lg:border-r border-slate-800 bg-[#0b101e] flex flex-col flex-shrink-0 max-h-[40vh] lg:max-h-full">
+        <div className="p-3 sm:p-4 border-b border-slate-800">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-            <input 
-              type="text" 
-              placeholder="Search contracts..." 
+            <input
+              type="text"
+              placeholder="Search contracts..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-9 pr-4 py-2 text-sm text-white placeholder-slate-500 focus:ring-1 focus:ring-primary outline-none transition-all"
@@ -157,76 +157,81 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({ contracts, o
         {selectedContract ? (
           <>
             {/* Header */}
-            <div className="h-16 border-b border-slate-800 bg-surface px-6 flex items-center justify-between flex-shrink-0 z-20 relative">
-              <div>
-                <div className="flex items-center gap-3">
-                  <h2 className="text-xl font-bold text-white">{selectedContract.name}</h2>
-                  <div className="flex gap-2">
-                    {selectedContract.tags.map(tag => (
-                      <span key={tag} className="px-2 py-0.5 rounded text-xs bg-slate-700 text-slate-300 border border-slate-600">
+            <div className="min-h-[4rem] sm:h-16 border-b border-slate-800 bg-surface px-3 sm:px-6 py-3 sm:py-0 flex flex-col sm:flex-row sm:items-center sm:justify-between flex-shrink-0 z-20 relative gap-2 sm:gap-0">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+                  <h2 className="text-base sm:text-xl font-bold text-white truncate">{selectedContract.name}</h2>
+                  <div className="flex gap-1 sm:gap-2 flex-wrap">
+                    {selectedContract.tags.slice(0, 2).map(tag => (
+                      <span key={tag} className="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-xs bg-slate-700 text-slate-300 border border-slate-600">
                         {tag}
                       </span>
                     ))}
+                    {selectedContract.tags.length > 2 && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] sm:text-xs bg-slate-700 text-slate-400 border border-slate-600">
+                        +{selectedContract.tags.length - 2}
+                      </span>
+                    )}
                   </div>
                 </div>
-                <div className="flex items-center gap-4 mt-1 text-xs text-slate-400">
-                  <span className="flex items-center gap-1"><Calendar size={12} /> Updated {selectedContract.lastUpdated}</span>
-                  <span className="w-1 h-1 rounded-full bg-slate-600" />
-                  <span className="font-mono text-slate-500">{selectedContract.id}</span>
-                  <span className="w-1 h-1 rounded-full bg-slate-600" />
+                <div className="flex items-center gap-2 sm:gap-4 mt-1 text-[10px] sm:text-xs text-slate-400 flex-wrap">
+                  <span className="flex items-center gap-1"><Calendar size={10} className="sm:w-3 sm:h-3" /> {selectedContract.lastUpdated}</span>
+                  <span className="w-1 h-1 rounded-full bg-slate-600 hidden sm:block" />
                   <span className={`font-mono ${isEditing ? 'text-amber-400' : 'text-slate-500'}`}>
-                     v{selectedContract.version} {isEditing ? '(Editing)' : ''}
+                     v{selectedContract.version} {isEditing ? '(Edit)' : ''}
                   </span>
                 </div>
               </div>
-              
-              <div className="flex items-center gap-3">
+
+              <div className="flex items-center gap-2 sm:gap-3">
                 {isEditing ? (
                   <>
-                     <button 
+                     <button
                       onClick={handleCancelEdit}
-                      className="px-3 py-1.5 text-slate-400 hover:text-white text-sm font-medium transition-colors"
+                      className="px-2 sm:px-3 py-1.5 text-slate-400 hover:text-white text-xs sm:text-sm font-medium transition-colors"
                     >
                       Cancel
                     </button>
-                    <button 
+                    <button
                       onClick={handleSaveClick}
-                      className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-medium transition-colors shadow-lg shadow-emerald-500/20"
+                      className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs sm:text-sm font-medium transition-colors shadow-lg shadow-emerald-500/20"
                     >
-                      <Save size={16} />
-                      Save Version
+                      <Save size={14} className="sm:w-4 sm:h-4" />
+                      <span className="hidden sm:inline">Save Version</span>
+                      <span className="sm:hidden">Save</span>
                     </button>
                   </>
                 ) : (
                   <>
-                    <button 
+                    <button
                       onClick={() => setShowHistory(!showHistory)}
-                      className={`p-2 rounded-lg transition-colors ${showHistory ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}
+                      className={`p-1.5 sm:p-2 rounded-lg transition-colors ${showHistory ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}
                       title="Version History"
                     >
-                      <History size={18} />
+                      <History size={16} className="sm:w-[18px] sm:h-[18px]" />
                     </button>
-                    <button 
+                    <button
                       onClick={handleStartEdit}
-                      className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
+                      className="p-1.5 sm:p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
                       title="Edit Contract"
                     >
-                      <Edit2 size={18} />
+                      <Edit2 size={16} className="sm:w-[18px] sm:h-[18px]" />
                     </button>
-                    <button 
+                    <button
                       onClick={() => onDeleteContract(selectedContract.id)}
-                      className="p-2 text-slate-400 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors"
+                      className="p-1.5 sm:p-2 text-slate-400 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors"
                       title="Delete Contract"
                     >
-                      <Trash2 size={18} />
+                      <Trash2 size={16} className="sm:w-[18px] sm:h-[18px]" />
                     </button>
-                    <div className="h-6 w-px bg-slate-700 mx-1" />
-                    <button 
+                    <div className="h-6 w-px bg-slate-700 mx-0.5 sm:mx-1 hidden sm:block" />
+                    <button
                       onClick={() => onLoadToPlayground(selectedContract)}
-                      className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-medium transition-colors shadow-lg shadow-primary/20"
+                      className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-primary hover:bg-primary/90 text-white rounded-lg text-xs sm:text-sm font-medium transition-colors shadow-lg shadow-primary/20"
                     >
-                      <PlayCircle size={16} />
-                      Load to Simulator
+                      <PlayCircle size={14} className="sm:w-4 sm:h-4" />
+                      <span className="hidden sm:inline">Load to Simulator</span>
+                      <span className="sm:hidden">Load</span>
                     </button>
                   </>
                 )}
@@ -272,17 +277,17 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({ contracts, o
               )}
             </div>
 
-            <div className="flex-1 flex overflow-hidden">
+            <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
               {/* Content Body */}
-              <div className="flex-1 flex flex-col p-6 overflow-hidden">
+              <div className="flex-1 flex flex-col p-3 sm:p-6 overflow-hidden">
                 <div className="bg-[#02040a] rounded-xl border border-slate-800 flex flex-col h-full shadow-inner overflow-hidden relative">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/50">
+                  <div className="flex items-center justify-between px-3 sm:px-4 py-2 sm:py-3 border-b border-slate-800 bg-slate-900/50">
                     <div className="flex items-center gap-2 text-slate-400">
-                      <FileCode size={16} />
-                      <span className="text-sm font-medium">Schema Definition</span>
+                      <FileCode size={14} className="sm:w-4 sm:h-4" />
+                      <span className="text-xs sm:text-sm font-medium">Schema</span>
                     </div>
                     {!isEditing && (
-                      <button 
+                      <button
                         onClick={() => handleCopy(selectedContract.schema)}
                         className="text-xs flex items-center gap-1.5 text-slate-400 hover:text-white transition-colors px-2 py-1 hover:bg-slate-800 rounded"
                       >
@@ -292,17 +297,17 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({ contracts, o
                     )}
                   </div>
                   
-                  <div className="flex-1 relative">
+                  <div className="flex-1 relative min-h-[200px]">
                     {isEditing ? (
                       <textarea
                         value={editedSchema}
                         onChange={(e) => setEditedSchema(e.target.value)}
-                        className="absolute inset-0 w-full h-full bg-slate-900/30 p-4 text-emerald-300 font-mono text-sm focus:outline-none resize-none"
+                        className="absolute inset-0 w-full h-full bg-slate-900/30 p-3 sm:p-4 text-emerald-300 font-mono text-xs sm:text-sm focus:outline-none resize-none"
                         spellCheck={false}
                       />
                     ) : (
-                      <div className="absolute inset-0 overflow-auto custom-scrollbar p-4">
-                         <pre className="font-mono text-sm text-emerald-300 whitespace-pre-wrap leading-relaxed">
+                      <div className="absolute inset-0 overflow-auto custom-scrollbar p-3 sm:p-4">
+                         <pre className="font-mono text-xs sm:text-sm text-emerald-300 whitespace-pre-wrap leading-relaxed">
                           {selectedContract.schema}
                         </pre>
                       </div>
@@ -313,16 +318,16 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({ contracts, o
 
               {/* History Sidebar */}
               {showHistory && (
-                <div className="w-72 border-l border-slate-800 bg-[#0b101e] overflow-y-auto custom-scrollbar animate-slide-in-right">
-                  <div className="p-4 border-b border-slate-800 flex justify-between items-center">
-                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                      <History size={16} className="text-slate-400"/> History
+                <div className="w-full lg:w-72 border-t lg:border-t-0 lg:border-l border-slate-800 bg-[#0b101e] overflow-y-auto custom-scrollbar animate-slide-in-right max-h-[40vh] lg:max-h-full">
+                  <div className="p-3 sm:p-4 border-b border-slate-800 flex justify-between items-center">
+                    <h3 className="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+                      <History size={14} className="sm:w-4 sm:h-4 text-slate-400"/> History
                     </h3>
                     <button onClick={() => setShowHistory(false)} className="text-slate-500 hover:text-white">
                       <X size={16} />
                     </button>
                   </div>
-                  <div className="p-4 space-y-4">
+                  <div className="p-3 sm:p-4 space-y-3 sm:space-y-4">
                     {/* Current Version */}
                      <div className="relative pl-4 border-l-2 border-primary">
                         <div className="absolute -left-[5px] top-0 w-2.5 h-2.5 rounded-full bg-primary" />
