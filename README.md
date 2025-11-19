@@ -1,14 +1,12 @@
 <div align="center">
-<img width="1200" height="475" alt="AISQL Contracts Banner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
 
 # AISQL Contracts
 
 **Build APIs with Natural Language. Prototype 5x faster with AI-powered mock generation.**
 
-[![npm version](https://badge.fury.io/js/%40aisql%2Fcontracts.svg)](https://badge.fury.io/js/%40aisql%2Fcontracts)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: Free Use](https://img.shields.io/badge/License-Free%20Use-green.svg)](#license)
 
-[Live Demo](https://ai.studio/apps/drive/1Xf3ufnIC0IDy_nsqrCTc35Ld2ToTFfVL) | [Documentation](#documentation) | [Library Package](./library/README.md)
+[Live Demo](https://aisql-v1.vercel.app/) | [Documentation](#documentation) | [Library Package](./library/README.md)
 
 </div>
 
@@ -73,8 +71,8 @@ export const ProductSchema = z.object({
 
 ```bash
 # Clone the repository
-git clone https://github.com/aisql/contracts.git
-cd contracts
+git clone https://github.com/lukchamo/aisql-v1.git
+cd aisql-v1
 
 # Install dependencies
 npm install
@@ -242,19 +240,65 @@ Contributions are welcome! Please read our contributing guidelines before submit
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+### Free Use License
+
+This software is provided under a **Free Use License**. You are free to:
+
+- Use this software for any purpose (personal, commercial, educational)
+- Copy, modify, and distribute this software
+- Include this software in your own projects
+
+**Conditions:**
+
+- Attribution to the original author is appreciated but not required
+- The software is provided "as is" without warranty of any kind
+
+---
+
+## Terms of Use
+
+By using AISQL Contracts, you agree to the following terms:
+
+1. **API Key Responsibility**: You are responsible for securing your own Google Gemini API keys
+2. **Usage Limits**: Respect Google's API usage policies and rate limits
+3. **Content**: You are responsible for the content generated through this tool
+4. **No Warranty**: This software is provided without any warranty or guarantee
+
+---
+
+## Privacy Policy
+
+AISQL Contracts respects your privacy:
+
+- **No Data Collection**: We do not collect, store, or transmit any user data
+- **Local Processing**: All API keys and queries remain in your browser
+- **No Cookies**: We do not use cookies or tracking technologies
+- **Third-Party Services**: When using Google Gemini, your queries are subject to Google's privacy policy
+
+---
+
+## Developer
+
+**Luis Carlos Charris Molina** (Lucho con IA)
+
+- GitHub: [@lukchamo](https://github.com/lukchamo)
 
 ---
 
 ## Links
 
+- [Live Demo](https://aisql-v1.vercel.app/)
 - [Library Package](./library/README.md)
 - [Google AI Studio](https://aistudio.google.com) - Get your API key
 - [Zod Documentation](https://zod.dev)
-- [Report Issues](https://github.com/aisql/contracts/issues)
+- [Report Issues](https://github.com/lukchamo/aisql-v1/issues)
 
 ---
 
 <div align="center">
-Built with AI for developers by developers
+
+**AISQL Contracts** - Built with AI for developers
+
+Developed by **Luis Carlos Charris Molina** (Lucho con IA)
+
 </div>
