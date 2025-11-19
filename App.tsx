@@ -130,11 +130,12 @@ export const UserProfileSchema = z.object({
 export default function App() {
   const [currentView, setCurrentView] = useState<View>(View.HOME);
   const [showExportModal, setShowExportModal] = useState(false);
-  
+
   // Lifted State for global access
   const [intent, setIntent] = useState(DEFAULT_INTENT);
   const [schema, setSchema] = useState(DEFAULT_SCHEMA);
   const [contracts, setContracts] = useState<Contract[]>(INITIAL_CONTRACTS);
+  const [apiKey, setApiKey] = useState<string>("");
 
   const handleLoadContract = (contract: Contract) => {
     setSchema(contract.schema);
@@ -258,11 +259,13 @@ export default function App() {
         {currentView === View.DASHBOARD && <Dashboard />}
         
         {currentView === View.PLAYGROUND && (
-          <Playground 
-            intent={intent} 
-            setIntent={setIntent} 
-            schema={schema} 
-            setSchema={setSchema} 
+          <Playground
+            intent={intent}
+            setIntent={setIntent}
+            schema={schema}
+            setSchema={setSchema}
+            apiKey={apiKey}
+            setApiKey={setApiKey}
           />
         )}
         
@@ -291,10 +294,11 @@ export default function App() {
         )}
       </main>
 
-      <ExportModal 
-        isOpen={showExportModal} 
-        onClose={() => setShowExportModal(false)} 
+      <ExportModal
+        isOpen={showExportModal}
+        onClose={() => setShowExportModal(false)}
         schema={schema}
+        apiKey={apiKey}
       />
     </div>
   );

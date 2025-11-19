@@ -8,9 +8,10 @@ interface ExportModalProps {
   isOpen: boolean;
   onClose: () => void;
   schema: string;
+  apiKey: string;
 }
 
-export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, schema }) => {
+export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, schema, apiKey }) => {
   const [loading, setLoading] = useState(false);
   const [generatedCode, setGeneratedCode] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState<ExportType | null>(null);
@@ -18,12 +19,18 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, schem
   if (!isOpen) return null;
 
   const handleExport = async (type: ExportType) => {
+    if (!apiKey) {
+      setGeneratedCode("// Error: API Key is required. Please configure your Gemini API key in the Playground first.");
+      setSelectedType(type);
+      return;
+    }
+
     setSelectedType(type);
     setLoading(true);
     setGeneratedCode(null);
-    
-    const code = await generateCodeExport(schema, type);
-    
+
+    const code = await generateCodeExport(schema, type, apiKey);
+
     setGeneratedCode(code);
     setLoading(false);
   };
