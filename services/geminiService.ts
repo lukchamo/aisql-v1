@@ -120,6 +120,50 @@ export const simulateApiRequest = async (
   }
 };
 
+export const generateZodSchema = async (
+  prompt: string,
+  apiKey: string,
+  model?: GeminiModel
+): Promise<string> => {
+  try {
+    const ai = getAiClient(apiKey);
+
+    const systemInstruction = `
+      You are a Zod schema generator. Your goal is to create valid Zod schemas based on the user's natural language description.
+
+      Rules:
+      1. Generate ONLY the Zod schema code, nothing else.
+      2. Use proper Zod syntax with z.object(), z.string(), z.number(), z.array(), etc.
+      3. Include appropriate validations like .min(), .max(), .email(), .url() when they make sense.
+      4. Add .optional() for fields that are logically optional.
+      5. Use descriptive field names in camelCase.
+      6. For arrays of objects, define the object structure inline or as a separate schema.
+      7. Do not include imports or variable declarations - just the schema definition starting with z.object().
+      8. Do not include markdown formatting or code blocks.
+      9. Make the schema realistic and practical for API development.
+    `;
+
+    const response = await ai.models.generateContent({
+      model: model || 'gemini-2.5-flash',
+      contents: `Generate a Zod schema for: ${prompt}`,
+      config: {
+        systemInstruction: systemInstruction,
+        temperature: 0.3,
+      }
+    });
+
+    let text = response.text || "z.object({})";
+
+    // Cleanup markdown if present
+    text = text.replace(/```(typescript|javascript|ts|js)?/g, '').replace(/```/g, '');
+
+    return text.trim();
+  } catch (error: any) {
+    console.error("Schema Generation Error:", error);
+    throw new Error(error.message || "Failed to generate schema");
+  }
+};
+
 export const generateCodeExport = async (
   schema: string,
   type: ExportType,

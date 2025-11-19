@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
-import { Play, RefreshCw, Copy, Save, Sparkles, AlertCircle, Code, Database, Settings2, Terminal, Check, Key, Eye, EyeOff } from 'lucide-react';
-import { simulateApiRequest } from '../services/geminiService';
+import { Play, RefreshCw, Copy, Save, Sparkles, AlertCircle, Code, Database, Settings2, Terminal, Check, Key, Eye, EyeOff, Wand2, X, Loader2 } from 'lucide-react';
+import { simulateApiRequest, generateZodSchema } from '../services/geminiService';
 import { SimulationResponse, SimulationConfig, AVAILABLE_MODELS } from '../types';
 
 interface PlaygroundProps {
@@ -22,6 +22,12 @@ export const Playground: React.FC<PlaygroundProps> = ({ intent, setIntent, schem
   const [contextId, setContextId] = useState<string>("");
   const [copied, setCopied] = useState(false);
   const [showApiKey, setShowApiKey] = useState(false);
+
+  // Schema Generator State
+  const [showSchemaGenerator, setShowSchemaGenerator] = useState(false);
+  const [schemaPrompt, setSchemaPrompt] = useState("");
+  const [generatingSchema, setGeneratingSchema] = useState(false);
+  const [schemaError, setSchemaError] = useState<string | null>(null);
 
   // Simulation Configuration
   const [config, setConfig] = useState<SimulationConfig>({
@@ -64,6 +70,29 @@ export const Playground: React.FC<PlaygroundProps> = ({ intent, setIntent, schem
     navigator.clipboard.writeText(code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleGenerateSchema = async () => {
+    if (!schemaPrompt.trim()) return;
+
+    if (!apiKey.trim()) {
+      setSchemaError("API Key is required. Please enter your Gemini API key in the Integration & Config tab.");
+      return;
+    }
+
+    setGeneratingSchema(true);
+    setSchemaError(null);
+
+    try {
+      const generatedSchema = await generateZodSchema(schemaPrompt, apiKey, config.model);
+      setSchema(generatedSchema);
+      setShowSchemaGenerator(false);
+      setSchemaPrompt("");
+    } catch (error: any) {
+      setSchemaError(error.message || "Failed to generate schema");
+    } finally {
+      setGeneratingSchema(false);
+    }
   };
 
   // Generate the code snippet for the library
@@ -193,19 +222,26 @@ async function fetchData() {
                 <div className="flex justify-between items-center mb-2">
                   <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Contract Definition (Zod)</label>
                   <div className="flex gap-2">
-                    <button className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white">
-                      <Code size={14} />
+                    <button
+                      onClick={() => setShowSchemaGenerator(true)}
+                      className="flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-secondary hover:text-white hover:bg-slate-800 rounded transition-colors"
+                      title="Generate schema with AI"
+                    >
+                      <Wand2 size={14} />
+                      Generate
                     </button>
                   </div>
                 </div>
                 <div className="relative flex-1">
-                   <textarea 
+                   <textarea
                     value={schema}
                     onChange={(e) => setSchema(e.target.value)}
                     className="absolute inset-0 w-full h-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-sm font-mono text-emerald-300 placeholder-slate-600 focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none"
                     spellCheck={false}
+                    placeholder="z.object({&#10;  // Your schema here...&#10;})"
                   />
                 </div>
+
               </div>
             </div>
 
@@ -423,6 +459,79 @@ async function fetchData() {
         )}
 
       </div>
+
+      {/* Schema Generator Modal */}
+      {showSchemaGenerator && (
+        <div className="fixed inset-0 bg-background/95 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-surface border border-slate-700 rounded-xl shadow-2xl w-full max-w-lg mx-4">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700">
+              <div className="flex items-center gap-2">
+                <Wand2 size={18} className="text-secondary" />
+                <h3 className="text-lg font-semibold text-white">Generate Zod Schema</h3>
+              </div>
+              <button
+                onClick={() => {
+                  setShowSchemaGenerator(false);
+                  setSchemaError(null);
+                }}
+                className="text-slate-400 hover:text-white transition-colors"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="p-5">
+              <label className="text-sm font-medium text-slate-300 mb-2 block">
+                Describe the data structure you need
+              </label>
+              <textarea
+                value={schemaPrompt}
+                onChange={(e) => setSchemaPrompt(e.target.value)}
+                placeholder="e.g., A user object with name, email, age, and an array of posts with title and content..."
+                className="w-full h-32 bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-secondary focus:border-transparent outline-none resize-none"
+              />
+
+              {schemaError && (
+                <div className="mt-3 p-3 bg-red-500/10 border border-red-500/20 rounded-lg flex items-start gap-2">
+                  <AlertCircle size={16} className="text-red-400 mt-0.5 flex-shrink-0" />
+                  <p className="text-sm text-red-400">{schemaError}</p>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-3 mt-4">
+                <button
+                  onClick={() => {
+                    setShowSchemaGenerator(false);
+                    setSchemaError(null);
+                  }}
+                  className="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleGenerateSchema}
+                  disabled={generatingSchema || !schemaPrompt.trim()}
+                  className={`flex items-center gap-2 px-4 py-2 bg-secondary hover:bg-secondary/90 text-white rounded-lg text-sm font-medium transition-all shadow-lg shadow-secondary/20 ${
+                    generatingSchema || !schemaPrompt.trim() ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
+                >
+                  {generatingSchema ? (
+                    <>
+                      <Loader2 size={16} className="animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={16} />
+                      Generate Schema
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
