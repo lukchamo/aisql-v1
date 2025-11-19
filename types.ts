@@ -5,7 +5,8 @@ export enum View {
   PLAYGROUND = 'PLAYGROUND',
   EXPORTS = 'EXPORTS',
   SETTINGS = 'SETTINGS',
-  DOCS = 'DOCS'
+  DOCS = 'DOCS',
+  ROADMAP = 'ROADMAP'
 }
 
 export interface Trace {

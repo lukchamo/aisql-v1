@@ -1,14 +1,12 @@
 <div align="center">
-<img width="1200" height="475" alt="AISQL Contracts Banner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
 
 # AISQL Contracts
 
 **Build APIs with Natural Language. Prototype 5x faster with AI-powered mock generation.**
 
-[![npm version](https://badge.fury.io/js/%40aisql%2Fcontracts.svg)](https://badge.fury.io/js/%40aisql%2Fcontracts)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[Live Demo](https://ai.studio/apps/drive/1Xf3ufnIC0IDy_nsqrCTc35Ld2ToTFfVL) | [Documentation](#documentation) | [Library Package](./library/README.md)
+[Live Demo](https://aisql-v1.vercel.app/) | [Documentation](#documentation) | [Library Package](./library/README.md)
 
 </div>
 
@@ -26,6 +24,147 @@ AISQL Contracts is an AI-powered platform that simulates APIs from natural langu
 - **Simulation Controls**: Configure latency, error rates, and creativity levels
 - **Export to Production Code**: Generate OpenAPI specs, Prisma schemas, or NestJS controllers
 - **No Server Setup Required**: Your API key stays local and secure
+
+---
+
+## Why AISQL Contracts? The BFF Approach
+
+AISQL Contracts is designed with the **Backend for Frontend (BFF)** pattern in mind, making it an essential tool for modern frontend development.
+
+### What is BFF?
+
+The BFF pattern creates dedicated backend services tailored to specific frontend needs. Instead of a generic API serving all clients, each frontend (web, mobile, desktop) gets its own optimized backend layer.
+
+### Why This Matters for Frontend Developers
+
+1. **Rapid Prototyping Without Backend Dependencies**
+   - Start building your UI immediately without waiting for backend APIs
+   - Define your ideal data contracts and simulate responses instantly
+   - Iterate on data structures without backend coordination
+
+2. **Contract-First Development**
+   - Define Zod schemas that serve as contracts between frontend and backend
+   - Ensure type safety from API response to UI component
+   - Export contracts to share with backend teams (OpenAPI, Prisma, NestJS)
+
+3. **Realistic Mock Data for Testing**
+   - Generate contextually relevant data based on natural language
+   - Test edge cases with configurable error rates and latencies
+   - No more Lorem Ipsum - get realistic, domain-specific data
+
+4. **Frontend-Driven API Design**
+   - Design APIs based on what your UI actually needs
+   - Avoid over-fetching or under-fetching data
+   - Create optimized payloads for your specific use case
+
+### The BFF Workflow with AISQL
+
+```
+┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
+│   Define Zod    │ --> │  Simulate with   │ --> │  Export to      │
+│   Contract      │     │  Natural Language│     │  Production     │
+└─────────────────┘     └──────────────────┘     └─────────────────┘
+        │                        │                        │
+   Type Safety           Realistic Data            OpenAPI/Prisma
+   Frontend-First        Instant Testing          Backend Ready
+```
+
+---
+
+## Use Cases
+
+### 1. Frontend Development & Prototyping
+
+**Scenario**: You're building a new e-commerce feature but the backend API isn't ready yet.
+
+```typescript
+// Define what you need
+const intent = "Get 10 trending products with reviews and ratings";
+const schema = ProductListSchema;
+
+// Get realistic mock data instantly
+const { data } = await simulate(intent, schema);
+```
+
+**Benefits**: Start UI development immediately, test with realistic data, validate UX before backend is complete.
+
+### 2. API Design & Documentation
+
+**Scenario**: You need to propose a new API endpoint to your backend team.
+
+```typescript
+// Design the contract
+const OrderSchema = z.object({
+  orderId: z.string().uuid(),
+  items: z.array(ProductSchema),
+  shipping: ShippingSchema,
+  payment: PaymentSchema
+});
+
+// Export to OpenAPI
+exportToOpenAPI(OrderSchema);
+```
+
+**Benefits**: Create clear API specifications, generate documentation automatically, align frontend and backend teams.
+
+### 3. Testing & QA
+
+**Scenario**: You need to test how your app handles various data states.
+
+```typescript
+// Test happy path
+simulate("Get 5 orders with delivered status", OrderSchema);
+
+// Test edge cases
+simulate("Get empty cart for new user", CartSchema);
+simulate("Get order with failed payment", OrderSchema, { errorRate: 0.5 });
+```
+
+**Benefits**: Test real-world scenarios, validate error handling, ensure UI resilience.
+
+### 4. Demo & Presentations
+
+**Scenario**: You need to demo a feature to stakeholders but don't have production data.
+
+```typescript
+// Generate compelling demo data
+simulate("Get top 10 enterprise customers with high revenue", CustomerSchema);
+simulate("Show analytics dashboard with growth trends", AnalyticsSchema);
+```
+
+**Benefits**: Create impressive demos, show realistic scenarios, validate product concepts.
+
+### 5. Education & Learning
+
+**Scenario**: Teaching API concepts or learning new frameworks.
+
+```typescript
+// Learn API patterns with instant feedback
+simulate("Create a REST-like user resource", UserSchema);
+simulate("Paginated list with cursor-based pagination", PaginatedSchema);
+```
+
+**Benefits**: Instant feedback loop, experiment with data structures, learn without infrastructure setup.
+
+### 6. Hackathons & MVPs
+
+**Scenario**: Building a product quickly with limited time and resources.
+
+```typescript
+// Rapid development without backend setup
+const mvpSchemas = {
+  users: UserSchema,
+  products: ProductSchema,
+  orders: OrderSchema
+};
+
+// Simulate entire backend in minutes
+Object.entries(mvpSchemas).forEach(([name, schema]) => {
+  simulate(`Get sample ${name} data`, schema);
+});
+```
+
+**Benefits**: Ship faster, focus on user experience, validate ideas quickly.
 
 ---
 
@@ -73,8 +212,8 @@ export const ProductSchema = z.object({
 
 ```bash
 # Clone the repository
-git clone https://github.com/aisql/contracts.git
-cd contracts
+git clone https://github.com/lukchamo/aisql-v1.git
+cd aisql-v1
 
 # Install dependencies
 npm install
@@ -244,17 +383,101 @@ Contributions are welcome! Please read our contributing guidelines before submit
 
 MIT License - see [LICENSE](LICENSE) for details.
 
+Copyright (c) 2025 Luis Carlos Charris Molina (Lucho con IA)
+
+---
+
+## Terms of Use
+
+By using AISQL Contracts, you agree to the following terms:
+
+1. **API Key Responsibility**: You are responsible for securing your own Google Gemini API keys
+2. **Usage Limits**: Respect Google's API usage policies and rate limits
+3. **Content**: You are responsible for the content generated through this tool
+4. **No Warranty**: This software is provided without any warranty or guarantee
+
+---
+
+## Privacy Policy
+
+AISQL Contracts respects your privacy:
+
+- **No Data Collection**: We do not collect, store, or transmit any user data
+- **Local Processing**: All API keys and queries remain in your browser
+- **No Cookies**: We do not use cookies or tracking technologies
+- **Third-Party Services**: When using Google Gemini, your queries are subject to Google's privacy policy
+
+---
+
+## Developer
+
+**Luis Carlos Charris Molina** (Lucho con IA)
+
+- GitHub: [@lukchamo](https://github.com/lukchamo)
+
+---
+
+## Roadmap
+
+Our development roadmap for AISQL Contracts. Last updated: November 19, 2025.
+
+### Completed (Q3-Q4 2025)
+
+- [x] Core simulation engine with Gemini AI
+- [x] Zod schema validation and parsing
+- [x] Web Playground interface
+- [x] Export to OpenAPI, Prisma, and NestJS
+- [x] Multi-model support (Flash, Pro)
+- [x] Simulation configuration (latency, error rate, temperature)
+- [x] Contract management with version history
+- [x] Mobile responsive design
+- [x] In-app documentation
+
+### In Progress (Q4 2025)
+
+- [ ] **Caching System** - Cache responses for faster repeated queries
+- [ ] **Batch Requests** - Simulate multiple endpoints simultaneously
+- [ ] **Custom Prompts** - User-defined system instructions for AI
+- [ ] **Response History** - View and compare previous simulations
+
+### Planned (Q1 2026)
+
+- [ ] **Team Collaboration** - Share contracts and configurations
+- [ ] **GraphQL Support** - Generate GraphQL schemas and resolvers
+- [ ] **VS Code Extension** - Simulate APIs directly from your editor
+- [ ] **CI/CD Integration** - Automated contract testing in pipelines
+- [ ] **Webhook Simulation** - Test webhook payloads and events
+
+### Future (2026+)
+
+- [ ] **Self-hosted Option** - Deploy your own AISQL instance
+- [ ] **Multiple AI Providers** - Support for OpenAI, Anthropic, Mistral
+- [ ] **API Marketplace** - Share and discover community contracts
+- [ ] **Real-time Collaboration** - Live contract editing with teams
+- [ ] **Analytics Dashboard** - Track usage patterns and popular schemas
+
+### Feature Requests
+
+Have an idea? [Open an issue](https://github.com/lukchamo/aisql-v1/issues) with the `enhancement` label.
+
 ---
 
 ## Links
 
+- [Live Demo](https://aisql-v1.vercel.app/)
 - [Library Package](./library/README.md)
 - [Google AI Studio](https://aistudio.google.com) - Get your API key
 - [Zod Documentation](https://zod.dev)
-- [Report Issues](https://github.com/aisql/contracts/issues)
+- [Report Issues](https://github.com/lukchamo/aisql-v1/issues)
 
 ---
 
 <div align="center">
-Built with AI for developers by developers
+
+**AISQL Contracts** - Built with AI for developers
+
+Developed by **Luis Carlos Charris Molina** (Lucho con IA)
+
+[Demo](https://aisql-v1.vercel.app/) · [GitHub](https://github.com/lukchamo/aisql-v1) · [Issues](https://github.com/lukchamo/aisql-v1/issues)
+
 </div>

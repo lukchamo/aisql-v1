@@ -1,12 +1,13 @@
 
 import React, { useState } from 'react';
-import { LayoutDashboard, PlayCircle, FileJson, Settings, Sparkles, Download, Menu, Github, BookOpen, Home, X } from 'lucide-react';
+import { LayoutDashboard, PlayCircle, FileJson, Settings, Sparkles, Download, Menu, Github, BookOpen, Home, X, Map } from 'lucide-react';
 import { Dashboard } from './components/Dashboard';
 import { Playground } from './components/Playground';
 import { ExportModal } from './components/ExportModal';
 import { ContractsManager } from './components/ContractsManager';
 import { Documentation } from './components/Documentation';
 import { LandingPage } from './components/LandingPage';
+import { Roadmap } from './components/Roadmap';
 import { View, Contract } from './types';
 
 const SidebarItem = ({ icon: Icon, label, active, onClick }: any) => (
@@ -261,6 +262,12 @@ export default function App() {
             onClick={() => handleNavigation(View.DOCS)}
           />
           <SidebarItem
+            icon={Map}
+            label="Roadmap"
+            active={currentView === View.ROADMAP}
+            onClick={() => handleNavigation(View.ROADMAP)}
+          />
+          <SidebarItem
             icon={Download}
             label="Export Code"
             active={false}
@@ -275,13 +282,13 @@ export default function App() {
         </div>
 
         <div className="p-4 border-t border-slate-800">
-          <a href="#" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors">
+          <a href="https://github.com/lukchamo/aisql-v1" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors">
             <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center">
               <Github size={16} />
             </div>
             <div>
-              <p className="text-sm font-medium text-white">aisql/contracts</p>
-              <p className="text-xs text-slate-500">v1.0.0-beta</p>
+              <p className="text-sm font-medium text-white">lukchamo/aisql-v1</p>
+              <p className="text-xs text-slate-500">v1.0.0</p>
             </div>
           </a>
         </div>
@@ -321,7 +328,9 @@ export default function App() {
         )}
 
         {currentView === View.DOCS && <Documentation />}
-        
+
+        {currentView === View.ROADMAP && <Roadmap />}
+
         {currentView === View.SETTINGS && (
            <div className="p-8 max-w-3xl">
              <h1 className="text-3xl font-bold text-white mb-8">Settings</h1>
