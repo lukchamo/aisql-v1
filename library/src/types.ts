@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
+export type AIProvider = 'aisql' | 'gemini';
+
 export interface AISQLConfig {
+  /** Use AISQL Contracts backend (requires AISQL license) */
+  aisqlApiKey?: string;
+  /** Use Gemini directly (requires Gemini API key) */
+  geminiApiKey?: string;
+  /** @deprecated Use aisqlApiKey or geminiApiKey instead */
   apiKey?: string;
   projectMetadata?: Record<string, any>;
 }

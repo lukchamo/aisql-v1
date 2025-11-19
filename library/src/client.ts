@@ -2,19 +2,47 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { zodToJsonSchema } from "zod-to-json-schema";
-import { AISQLConfig, RequestParams, AISQLResponse, GenerateSchemaConfig } from "./types";
+import { AISQLConfig, RequestParams, AISQLResponse, GenerateSchemaConfig, AIProvider } from "./types";
 
 export class AISQLClient {
   private ai: GoogleGenAI;
   private projectMetadata: Record<string, any>;
+  private provider: AIProvider;
+  private aisqlApiKey?: string;
 
   constructor(config: AISQLConfig = {}) {
-    const apiKey = config.apiKey || process.env.AISQL_API_KEY || process.env.API_KEY;
-    if (!apiKey) {
-      throw new Error("API Key is required. Set AISQL_API_KEY env var or pass in constructor.");
+    // Determine which provider to use
+    const aisqlKey = config.aisqlApiKey || process.env.AISQL_API_KEY;
+    const geminiKey = config.geminiApiKey || process.env.GEMINI_API_KEY || config.apiKey || process.env.API_KEY;
+
+    if (aisqlKey) {
+      // Future: AISQL backend with license
+      this.provider = 'aisql';
+      this.aisqlApiKey = aisqlKey;
+      // For now, AISQL backend is not implemented, so we need a Gemini key as fallback
+      if (!geminiKey) {
+        throw new Error("AISQL backend is coming soon. For now, please also provide a Gemini API key.");
+      }
+      this.ai = new GoogleGenAI({ apiKey: geminiKey });
+    } else if (geminiKey) {
+      // Direct Gemini usage
+      this.provider = 'gemini';
+      this.ai = new GoogleGenAI({ apiKey: geminiKey });
+    } else {
+      throw new Error(
+        "API Key is required. Set GEMINI_API_KEY env var or pass geminiApiKey in constructor.\n" +
+        "For AISQL backend (coming soon), use AISQL_API_KEY or aisqlApiKey."
+      );
     }
-    this.ai = new GoogleGenAI({ apiKey });
+
     this.projectMetadata = config.projectMetadata || {};
+  }
+
+  /**
+   * Get the current AI provider being used.
+   */
+  getProvider(): AIProvider {
+    return this.provider;
   }
 
   /**
