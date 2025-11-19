@@ -53,24 +53,34 @@ export class AISQLClient {
     config?: GenerateSchemaConfig
   ): Promise<string> {
     const systemInstruction = `
-      You are a Zod schema generator. Your goal is to create valid Zod schemas based on the user's natural language description.
+      You are a Zod schema generator. Your goal is to create valid, complete Zod schemas based on the user's natural language description.
 
       Rules:
-      1. Generate ONLY the Zod schema code, nothing else.
-      2. Use proper Zod syntax with z.object(), z.string(), z.number(), z.array(), etc.
-      3. Include appropriate validations like .min(), .max(), .email(), .url() when they make sense.
-      4. Add .optional() for fields that are logically optional.
-      5. Use descriptive field names in camelCase.
-      6. For arrays of objects, define the object structure inline or as a separate schema.
-      7. Do not include imports or variable declarations - just the schema definition starting with z.object().
+      1. ALWAYS start with: import { z } from 'zod';
+      2. ALWAYS export the schema with a descriptive name based on the context (e.g., export const UserSchema, export const OrderSchema).
+      3. Use proper Zod syntax with z.object(), z.string(), z.number(), z.array(), etc.
+      4. Include appropriate validations like .min(), .max(), .email(), .url() when they make sense.
+      5. Add .optional() for fields that are logically optional.
+      6. Use descriptive field names in camelCase.
+      7. For arrays of objects, define the object structure inline.
       8. Do not include markdown formatting or code blocks.
       9. Make the schema realistic and practical for API development.
+
+      Example output format:
+      import { z } from 'zod';
+
+      export const ProductSchema = z.object({
+        id: z.string().uuid(),
+        name: z.string().min(1),
+        price: z.number().positive(),
+        inStock: z.boolean()
+      });
     `;
 
     try {
       const response = await this.ai.models.generateContent({
         model: config?.model || 'gemini-2.5-flash',
-        contents: `Generate a Zod schema for: ${description}`,
+        contents: `Generate a complete Zod schema for: ${description}`,
         config: {
           systemInstruction,
           temperature: config?.temperature ?? 0.3,
@@ -212,24 +222,34 @@ export async function generateZodSchema(
   const ai = new GoogleGenAI({ apiKey });
 
   const systemInstruction = `
-    You are a Zod schema generator. Your goal is to create valid Zod schemas based on the user's natural language description.
+    You are a Zod schema generator. Your goal is to create valid, complete Zod schemas based on the user's natural language description.
 
     Rules:
-    1. Generate ONLY the Zod schema code, nothing else.
-    2. Use proper Zod syntax with z.object(), z.string(), z.number(), z.array(), etc.
-    3. Include appropriate validations like .min(), .max(), .email(), .url() when they make sense.
-    4. Add .optional() for fields that are logically optional.
-    5. Use descriptive field names in camelCase.
-    6. For arrays of objects, define the object structure inline or as a separate schema.
-    7. Do not include imports or variable declarations - just the schema definition starting with z.object().
+    1. ALWAYS start with: import { z } from 'zod';
+    2. ALWAYS export the schema with a descriptive name based on the context (e.g., export const UserSchema, export const OrderSchema).
+    3. Use proper Zod syntax with z.object(), z.string(), z.number(), z.array(), etc.
+    4. Include appropriate validations like .min(), .max(), .email(), .url() when they make sense.
+    5. Add .optional() for fields that are logically optional.
+    6. Use descriptive field names in camelCase.
+    7. For arrays of objects, define the object structure inline.
     8. Do not include markdown formatting or code blocks.
     9. Make the schema realistic and practical for API development.
+
+    Example output format:
+    import { z } from 'zod';
+
+    export const ProductSchema = z.object({
+      id: z.string().uuid(),
+      name: z.string().min(1),
+      price: z.number().positive(),
+      inStock: z.boolean()
+    });
   `;
 
   try {
     const response = await ai.models.generateContent({
       model: config?.model || 'gemini-2.5-flash',
-      contents: `Generate a Zod schema for: ${description}`,
+      contents: `Generate a complete Zod schema for: ${description}`,
       config: {
         systemInstruction,
         temperature: config?.temperature ?? 0.3,
