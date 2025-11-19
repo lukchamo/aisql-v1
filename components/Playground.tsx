@@ -147,50 +147,51 @@ async function fetchData() {
   return (
     <div className="h-full flex flex-col bg-background">
       {/* Header */}
-      <div className="border-b border-slate-700 bg-surface px-6 pt-4 flex flex-col gap-4">
-        <div className="flex justify-between items-center">
+      <div className="border-b border-slate-700 bg-surface px-4 sm:px-6 pt-4 flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
           <div>
-            <h2 className="text-xl font-bold text-white flex items-center gap-2">
-              <Sparkles size={20} className="text-secondary" />
+            <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <Sparkles size={18} className="text-secondary" />
               Playground
             </h2>
-            <p className="text-slate-400 text-xs mt-1">Design, Simulate, and Integrate your Intelligent APIs</p>
+            <p className="text-slate-400 text-xs mt-1 hidden sm:block">Design, Simulate, and Integrate your Intelligent APIs</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {contextId && (
-               <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-mono border border-emerald-500/20">
-                 Context: {contextId}
+               <span className="px-2 sm:px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] sm:text-xs font-mono border border-emerald-500/20 truncate max-w-[100px] sm:max-w-none">
+                 {contextId}
                </span>
             )}
-            <button 
+            <button
               onClick={handleClearContext}
-              className="px-3 py-2 text-xs font-medium text-slate-400 hover:text-white transition-colors"
+              className="p-2 text-xs font-medium text-slate-400 hover:text-white transition-colors"
               title="Clear Context"
             >
               <RefreshCw size={16} />
             </button>
-            <button 
+            <button
               onClick={handleSimulate}
               disabled={loading}
-              className={`flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-medium transition-all shadow-lg shadow-primary/20 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg text-xs sm:text-sm font-medium transition-all shadow-lg shadow-primary/20 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {loading ? (
-                <RefreshCw size={16} className="animate-spin" />
+                <RefreshCw size={14} className="animate-spin" />
               ) : (
-                <Play size={16} fill="currentColor" />
+                <Play size={14} fill="currentColor" />
               )}
-              {loading ? 'Generating...' : 'Simulate Request'}
+              <span className="hidden sm:inline">{loading ? 'Generating...' : 'Simulate Request'}</span>
+              <span className="sm:hidden">{loading ? '...' : 'Run'}</span>
             </button>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6 overflow-x-auto">
           <button
             onClick={() => setActiveTab('SIMULATOR')}
-            className={`pb-3 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === 'SIMULATOR' 
-                ? 'border-primary text-white' 
+            className={`pb-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+              activeTab === 'SIMULATOR'
+                ? 'border-primary text-white'
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -198,13 +199,13 @@ async function fetchData() {
           </button>
           <button
             onClick={() => setActiveTab('INTEGRATION')}
-            className={`pb-3 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === 'INTEGRATION' 
-                ? 'border-primary text-white' 
+            className={`pb-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+              activeTab === 'INTEGRATION'
+                ? 'border-primary text-white'
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            Integration & Config
+            Config
           </button>
         </div>
       </div>
@@ -214,21 +215,21 @@ async function fetchData() {
         
         {/* TAB 1: SIMULATOR (Original Split View) */}
         {activeTab === 'SIMULATOR' && (
-          <div className="flex h-full">
+          <div className="flex flex-col lg:flex-row h-full">
             {/* Left Column: Input */}
-            <div className="w-1/2 border-r border-slate-700 flex flex-col">
-              <div className="flex-1 flex flex-col border-b border-slate-700 p-4">
+            <div className="lg:w-1/2 lg:border-r border-slate-700 flex flex-col min-h-0 lg:min-h-full">
+              <div className="flex-1 flex flex-col border-b border-slate-700 p-3 sm:p-4 min-h-[150px] lg:min-h-0">
                 <label className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wider">Natural Language Intent</label>
-                <textarea 
+                <textarea
                   value={intent}
                   onChange={(e) => setIntent(e.target.value)}
-                  className="flex-1 bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-white placeholder-slate-600 focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none font-sans text-lg leading-relaxed"
+                  className="flex-1 bg-slate-900/50 border border-slate-700 rounded-lg p-3 sm:p-4 text-white placeholder-slate-600 focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none font-sans text-base sm:text-lg leading-relaxed min-h-[80px]"
                   placeholder="Describe what data you want..."
                 />
               </div>
-              <div className="flex-1 flex flex-col p-4">
+              <div className="flex-1 flex flex-col p-3 sm:p-4 min-h-[200px] lg:min-h-0">
                 <div className="flex justify-between items-center mb-2">
-                  <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Contract Definition (Zod)</label>
+                  <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Contract (Zod)</label>
                   <div className="flex gap-2">
                     <button
                       onClick={() => setShowSchemaGenerator(true)}
@@ -236,15 +237,15 @@ async function fetchData() {
                       title="Generate schema with AI"
                     >
                       <Wand2 size={14} />
-                      Generate
+                      <span className="hidden sm:inline">Generate</span>
                     </button>
                   </div>
                 </div>
-                <div className="relative flex-1">
+                <div className="relative flex-1 min-h-[120px]">
                    <textarea
                     value={schema}
                     onChange={(e) => setSchema(e.target.value)}
-                    className="absolute inset-0 w-full h-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-sm font-mono text-emerald-300 placeholder-slate-600 focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none"
+                    className="absolute inset-0 w-full h-full bg-slate-900/50 border border-slate-700 rounded-lg p-3 sm:p-4 text-xs sm:text-sm font-mono text-emerald-300 placeholder-slate-600 focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none"
                     spellCheck={false}
                     placeholder="z.object({&#10;  // Your schema here...&#10;})"
                   />
@@ -254,52 +255,49 @@ async function fetchData() {
             </div>
 
             {/* Right Column: Output */}
-            <div className="w-1/2 bg-[#0b101e] p-6 flex flex-col overflow-hidden">
-              <div className="flex justify-between items-center mb-4">
+            <div className="lg:w-1/2 bg-[#0b101e] p-3 sm:p-6 flex flex-col overflow-hidden min-h-[250px] lg:min-h-full">
+              <div className="flex justify-between items-center mb-3 sm:mb-4">
                  <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">JSON Response</label>
                  <div className="flex gap-2">
                     <button className="text-xs flex items-center gap-1 text-slate-400 hover:text-white transition-colors">
-                      <Copy size={14} /> Copy
+                      <Copy size={14} /> <span className="hidden sm:inline">Copy</span>
                     </button>
-                    <button className="text-xs flex items-center gap-1 text-slate-400 hover:text-white transition-colors">
-                      <Save size={14} /> Save Mock
+                    <button className="text-xs flex items-center gap-1 text-slate-400 hover:text-white transition-colors hidden sm:flex">
+                      <Save size={14} /> Save
                     </button>
                  </div>
               </div>
 
-              <div className="flex-1 overflow-auto custom-scrollbar rounded-xl bg-[#02040a] border border-slate-800 p-4 relative group">
+              <div className="flex-1 overflow-auto custom-scrollbar rounded-xl bg-[#02040a] border border-slate-800 p-3 sm:p-4 relative group">
                 {response ? (
                   <>
                     {response.error ? (
-                       <div className="flex flex-col items-center justify-center h-full text-red-400 gap-4">
-                          <AlertCircle size={48} />
+                       <div className="flex flex-col items-center justify-center h-full text-red-400 gap-3 sm:gap-4 p-4">
+                          <AlertCircle size={36} className="sm:w-12 sm:h-12" />
                           <div className="text-center">
-                            <p className="font-semibold">Simulation Failed</p>
-                            <p className="text-sm opacity-75 mt-2">{response.error}</p>
+                            <p className="font-semibold text-sm sm:text-base">Simulation Failed</p>
+                            <p className="text-xs sm:text-sm opacity-75 mt-2">{response.error}</p>
                           </div>
                        </div>
                     ) : (
-                      <pre className="font-mono text-sm text-indigo-200 whitespace-pre-wrap">
+                      <pre className="font-mono text-xs sm:text-sm text-indigo-200 whitespace-pre-wrap">
                         {JSON.stringify(response.data, null, 2)}
                       </pre>
                     )}
                     {/* Metadata Overlay */}
-                    <div className="absolute bottom-4 right-4 flex flex-col items-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                       <div className="bg-slate-800/90 backdrop-blur text-xs text-slate-300 px-3 py-1 rounded-md border border-slate-700 shadow-lg">
-                          Source: <span className={response.metadata.source === 'cache' ? 'text-emerald-400' : 'text-purple-400'}>{response.metadata.source.toUpperCase()}</span>
+                    <div className="absolute bottom-2 sm:bottom-4 right-2 sm:right-4 flex flex-col items-end gap-1 sm:gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                       <div className="bg-slate-800/90 backdrop-blur text-[10px] sm:text-xs text-slate-300 px-2 sm:px-3 py-1 rounded-md border border-slate-700 shadow-lg">
+                          <span className={response.metadata.source === 'cache' ? 'text-emerald-400' : 'text-purple-400'}>{response.metadata.source.toUpperCase()}</span>
                        </div>
-                       <div className="bg-slate-800/90 backdrop-blur text-xs text-slate-300 px-3 py-1 rounded-md border border-slate-700 shadow-lg">
-                          Trace ID: {response.traceId}
-                       </div>
-                       <div className="bg-slate-800/90 backdrop-blur text-xs text-slate-300 px-3 py-1 rounded-md border border-slate-700 shadow-lg">
-                          Conf: {Math.round(response.metadata.confidence * 100)}%
+                       <div className="bg-slate-800/90 backdrop-blur text-[10px] sm:text-xs text-slate-300 px-2 sm:px-3 py-1 rounded-md border border-slate-700 shadow-lg">
+                          {Math.round(response.metadata.confidence * 100)}%
                        </div>
                     </div>
                   </>
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-full text-slate-600 gap-4">
-                    <Database size={48} strokeWidth={1} />
-                    <p>Enter an intent and schema, then click Simulate.</p>
+                  <div className="flex flex-col items-center justify-center h-full text-slate-600 gap-3 sm:gap-4 p-4">
+                    <Database size={36} strokeWidth={1} className="sm:w-12 sm:h-12" />
+                    <p className="text-xs sm:text-sm text-center">Enter an intent and schema, then click Simulate.</p>
                   </div>
                 )}
               </div>
@@ -309,9 +307,9 @@ async function fetchData() {
 
         {/* TAB 2: INTEGRATION (New Config & Code View) */}
         {activeTab === 'INTEGRATION' && (
-          <div className="flex h-full bg-[#0b101e]">
+          <div className="flex flex-col lg:flex-row h-full bg-[#0b101e] overflow-auto lg:overflow-hidden">
             {/* Config Panel */}
-            <div className="w-1/3 border-r border-slate-800 p-6 overflow-y-auto custom-scrollbar">
+            <div className="lg:w-1/3 lg:border-r border-slate-800 p-4 sm:p-6 overflow-y-auto custom-scrollbar">
               <div className="mb-8">
                 <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-4">
                   <Settings2 size={20} className="text-primary" />
@@ -475,22 +473,22 @@ async function fetchData() {
             </div>
 
             {/* Code View */}
-            <div className="w-2/3 flex flex-col">
-               <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/50">
+            <div className="lg:w-2/3 flex flex-col min-h-[300px] lg:min-h-0 border-t lg:border-t-0 border-slate-800">
+               <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-800 bg-slate-900/50">
                   <div className="flex items-center gap-2 text-slate-300">
-                    <Terminal size={18} />
-                    <span className="font-medium">Library Integration</span>
+                    <Terminal size={16} className="sm:w-[18px] sm:h-[18px]" />
+                    <span className="font-medium text-sm sm:text-base">Integration</span>
                   </div>
-                  <button 
+                  <button
                     onClick={() => handleCopyCode(getIntegrationCode())}
-                    className="flex items-center gap-2 text-xs font-medium text-primary hover:text-white transition-colors px-3 py-1.5 rounded-md hover:bg-slate-800"
+                    className="flex items-center gap-1.5 sm:gap-2 text-xs font-medium text-primary hover:text-white transition-colors px-2 sm:px-3 py-1.5 rounded-md hover:bg-slate-800"
                   >
                     {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
-                    {copied ? 'Copied!' : 'Copy Code'}
+                    {copied ? 'Copied!' : <span><span className="hidden sm:inline">Copy </span>Code</span>}
                   </button>
                </div>
-               <div className="flex-1 p-6 overflow-auto custom-scrollbar bg-[#02040a]">
-                  <pre className="font-mono text-sm text-blue-200 whitespace-pre-wrap leading-relaxed">
+               <div className="flex-1 p-4 sm:p-6 overflow-auto custom-scrollbar bg-[#02040a]">
+                  <pre className="font-mono text-xs sm:text-sm text-blue-200 whitespace-pre-wrap leading-relaxed">
                     {getIntegrationCode()}
                   </pre>
                </div>

@@ -76,41 +76,41 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, schem
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-surface border border-slate-700 rounded-xl w-full max-w-4xl shadow-2xl transform transition-all max-h-[90vh] flex flex-col">
-        <div className="flex justify-between items-center p-6 border-b border-slate-700 flex-shrink-0">
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-2 sm:p-4">
+      <div className="bg-surface border border-slate-700 rounded-xl w-full max-w-4xl shadow-2xl transform transition-all max-h-[95vh] sm:max-h-[90vh] flex flex-col">
+        <div className="flex justify-between items-center p-4 sm:p-6 border-b border-slate-700 flex-shrink-0">
           <div>
-            <h2 className="text-xl font-bold text-white">Export Configuration</h2>
-            <p className="text-slate-400 text-sm mt-1">Transform your mocks into production-ready code.</p>
+            <h2 className="text-lg sm:text-xl font-bold text-white">Export Configuration</h2>
+            <p className="text-slate-400 text-xs sm:text-sm mt-1 hidden sm:block">Transform your mocks into production-ready code.</p>
           </div>
           <button onClick={handleClose} className="text-slate-400 hover:text-white transition-colors">
-            <X size={24} />
+            <X size={20} className="sm:w-6 sm:h-6" />
           </button>
         </div>
-        
-        <div className="flex flex-1 overflow-hidden">
+
+        <div className="flex flex-col lg:flex-row flex-1 overflow-hidden">
           {/* Options Panel */}
-          <div className={`p-6 border-r border-slate-700 overflow-y-auto ${generatedCode ? 'w-1/3' : 'w-full'} transition-all duration-300`}>
-             <div className="grid gap-4">
+          <div className={`p-4 sm:p-6 lg:border-r border-slate-700 overflow-y-auto ${generatedCode ? 'lg:w-1/3' : 'w-full'} transition-all duration-300`}>
+             <div className="grid gap-3 sm:gap-4">
               {options.map((opt) => (
-                <button 
-                  key={opt.id} 
+                <button
+                  key={opt.id}
                   onClick={() => handleExport(opt.id)}
                   disabled={loading}
-                  className={`flex items-center justify-between p-4 border rounded-lg text-left transition-all group w-full
+                  className={`flex items-center justify-between p-3 sm:p-4 border rounded-lg text-left transition-all group w-full
                     ${selectedType === opt.id ? 'bg-slate-700 border-primary ring-1 ring-primary' : 'border-slate-700 hover:bg-slate-700/30 hover:border-slate-600'}
                   `}
                 >
-                  <div className="flex items-center gap-4">
-                    <div className={`p-3 rounded-lg ${opt.bg}`}>
-                      <opt.icon className={opt.color} size={24} />
+                  <div className="flex items-center gap-3 sm:gap-4">
+                    <div className={`p-2 sm:p-3 rounded-lg ${opt.bg}`}>
+                      <opt.icon className={opt.color} size={20} />
                     </div>
                     <div>
-                      <h3 className="text-white font-medium group-hover:text-primary transition-colors">{opt.title}</h3>
-                      <p className="text-sm text-slate-400">{opt.description}</p>
+                      <h3 className="text-white font-medium group-hover:text-primary transition-colors text-sm sm:text-base">{opt.title}</h3>
+                      <p className="text-xs sm:text-sm text-slate-400 hidden sm:block">{opt.description}</p>
                     </div>
                   </div>
-                  {loading && selectedType === opt.id && <Loader className="animate-spin text-primary" size={20} />}
+                  {loading && selectedType === opt.id && <Loader className="animate-spin text-primary" size={18} />}
                 </button>
               ))}
             </div>
@@ -118,15 +118,15 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, schem
 
           {/* Code View Panel */}
           {generatedCode && (
-            <div className="w-2/3 flex flex-col bg-[#0b101e]">
-               <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/50">
-                  <span className="text-xs font-mono text-slate-400 uppercase">{selectedType} Output</span>
-                  <button onClick={handleCopy} className="flex items-center gap-2 text-xs font-medium text-primary hover:text-white transition-colors">
-                    <Copy size={14} /> Copy Code
+            <div className="lg:w-2/3 flex flex-col bg-[#0b101e] border-t lg:border-t-0 border-slate-800 min-h-[200px] lg:min-h-0">
+               <div className="flex items-center justify-between px-3 sm:px-4 py-2 sm:py-3 border-b border-slate-800 bg-slate-900/50">
+                  <span className="text-[10px] sm:text-xs font-mono text-slate-400 uppercase">{selectedType}</span>
+                  <button onClick={handleCopy} className="flex items-center gap-1.5 sm:gap-2 text-xs font-medium text-primary hover:text-white transition-colors">
+                    <Copy size={14} /> <span className="hidden sm:inline">Copy Code</span><span className="sm:hidden">Copy</span>
                   </button>
                </div>
-               <div className="flex-1 overflow-auto p-4 custom-scrollbar">
-                  <pre className="font-mono text-sm text-blue-300 whitespace-pre-wrap">
+               <div className="flex-1 overflow-auto p-3 sm:p-4 custom-scrollbar">
+                  <pre className="font-mono text-xs sm:text-sm text-blue-300 whitespace-pre-wrap">
                     {generatedCode}
                   </pre>
                </div>
