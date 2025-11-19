@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
-import { Play, RefreshCw, Copy, Save, Sparkles, AlertCircle, Code, Database, Settings2, Terminal, Check, Key, Eye, EyeOff } from 'lucide-react';
-import { simulateApiRequest } from '../services/geminiService';
+import { Play, RefreshCw, Copy, Save, Sparkles, AlertCircle, Code, Database, Settings2, Terminal, Check, Key, Eye, EyeOff, Wand2, X, Loader2 } from 'lucide-react';
+import { simulateApiRequest, generateZodSchema } from '../services/geminiService';
 import { SimulationResponse, SimulationConfig, AVAILABLE_MODELS } from '../types';
 
 interface PlaygroundProps {
@@ -9,19 +9,28 @@ interface PlaygroundProps {
   setIntent: (val: string) => void;
   schema: string;
   setSchema: (val: string) => void;
-  apiKey: string;
-  setApiKey: (val: string) => void;
+  geminiApiKey: string;
+  setGeminiApiKey: (val: string) => void;
+  aisqlApiKey: string;
+  setAisqlApiKey: (val: string) => void;
 }
 
 type Tab = 'SIMULATOR' | 'INTEGRATION';
 
-export const Playground: React.FC<PlaygroundProps> = ({ intent, setIntent, schema, setSchema, apiKey, setApiKey }) => {
+export const Playground: React.FC<PlaygroundProps> = ({ intent, setIntent, schema, setSchema, geminiApiKey, setGeminiApiKey, aisqlApiKey, setAisqlApiKey }) => {
   const [activeTab, setActiveTab] = useState<Tab>('SIMULATOR');
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState<SimulationResponse | null>(null);
   const [contextId, setContextId] = useState<string>("");
   const [copied, setCopied] = useState(false);
-  const [showApiKey, setShowApiKey] = useState(false);
+  const [showGeminiKey, setShowGeminiKey] = useState(false);
+  const [showAisqlKey, setShowAisqlKey] = useState(false);
+
+  // Schema Generator State
+  const [showSchemaGenerator, setShowSchemaGenerator] = useState(false);
+  const [schemaPrompt, setSchemaPrompt] = useState("");
+  const [generatingSchema, setGeneratingSchema] = useState(false);
+  const [schemaError, setSchemaError] = useState<string | null>(null);
 
   // Simulation Configuration
   const [config, setConfig] = useState<SimulationConfig>({
@@ -34,20 +43,20 @@ export const Playground: React.FC<PlaygroundProps> = ({ intent, setIntent, schem
   const handleSimulate = async () => {
     if (!intent.trim() || !schema.trim()) return;
 
-    if (!apiKey.trim()) {
+    if (!geminiApiKey.trim()) {
       setResponse({
         contextId: 'error',
         data: null,
         traceId: 'error',
         metadata: { source: 'llm', confidence: 0, model: 'none' },
-        error: "API Key is required. Please enter your Gemini API key in the Integration & Config tab."
+        error: "Gemini API Key is required. Please enter your Gemini API key in the Integration & Config tab."
       });
       return;
     }
 
     setLoading(true);
     // Pass the current configuration to the simulator
-    const result = await simulateApiRequest(intent, schema, apiKey, contextId || undefined, config);
+    const result = await simulateApiRequest(intent, schema, geminiApiKey, contextId || undefined, config);
     setResponse(result);
     if (result.contextId && result.contextId !== 'error') {
       setContextId(result.contextId);
@@ -66,6 +75,29 @@ export const Playground: React.FC<PlaygroundProps> = ({ intent, setIntent, schem
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleGenerateSchema = async () => {
+    if (!schemaPrompt.trim()) return;
+
+    if (!geminiApiKey.trim()) {
+      setSchemaError("Gemini API Key is required. Please enter your Gemini API key in the Integration & Config tab.");
+      return;
+    }
+
+    setGeneratingSchema(true);
+    setSchemaError(null);
+
+    try {
+      const generatedSchema = await generateZodSchema(schemaPrompt, geminiApiKey, config.model);
+      setSchema(generatedSchema);
+      setShowSchemaGenerator(false);
+      setSchemaPrompt("");
+    } catch (error: any) {
+      setSchemaError(error.message || "Failed to generate schema");
+    } finally {
+      setGeneratingSchema(false);
+    }
+  };
+
   // Generate the code snippet for the library
   const getIntegrationCode = () => {
     return `import { AISQLClient } from '@aisql/contracts';
@@ -73,7 +105,12 @@ import { z } from 'zod';
 
 // 1. Initialize Client
 const client = new AISQLClient({
-  apiKey: process.env.AISQL_API_KEY,
+  // Option A: Use Gemini directly
+  geminiApiKey: process.env.GEMINI_API_KEY,
+
+  // Option B: Use AISQL backend (coming soon - requires license)
+  // aisqlApiKey: process.env.AISQL_API_KEY,
+
   projectMetadata: { domain: 'my-app' }
 });
 
@@ -193,19 +230,26 @@ async function fetchData() {
                 <div className="flex justify-between items-center mb-2">
                   <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Contract Definition (Zod)</label>
                   <div className="flex gap-2">
-                    <button className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white">
-                      <Code size={14} />
+                    <button
+                      onClick={() => setShowSchemaGenerator(true)}
+                      className="flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-secondary hover:text-white hover:bg-slate-800 rounded transition-colors"
+                      title="Generate schema with AI"
+                    >
+                      <Wand2 size={14} />
+                      Generate
                     </button>
                   </div>
                 </div>
                 <div className="relative flex-1">
-                   <textarea 
+                   <textarea
                     value={schema}
                     onChange={(e) => setSchema(e.target.value)}
                     className="absolute inset-0 w-full h-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-sm font-mono text-emerald-300 placeholder-slate-600 focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none"
                     spellCheck={false}
+                    placeholder="z.object({&#10;  // Your schema here...&#10;})"
                   />
                 </div>
+
               </div>
             </div>
 
@@ -337,34 +381,66 @@ async function fetchData() {
                   </div>
                 </div>
 
-                {/* API Key Input */}
+                {/* Gemini API Key Input */}
                 <div className="mb-6">
                   <div className="flex justify-between items-center mb-2">
                     <label className="text-sm font-medium text-slate-300 flex items-center gap-2">
                       <Key size={14} className="text-amber-400" />
                       Gemini API Key
                     </label>
-                    {apiKey && (
+                    {geminiApiKey && (
                       <span className="text-xs text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded">Configured</span>
                     )}
                   </div>
                   <div className="relative">
                     <input
-                      type={showApiKey ? "text" : "password"}
-                      value={apiKey}
-                      onChange={(e) => setApiKey(e.target.value)}
+                      type={showGeminiKey ? "text" : "password"}
+                      value={geminiApiKey}
+                      onChange={(e) => setGeminiApiKey(e.target.value)}
                       placeholder="Enter your Gemini API key..."
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 pr-10 text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
                     />
                     <button
-                      onClick={() => setShowApiKey(!showApiKey)}
+                      onClick={() => setShowGeminiKey(!showGeminiKey)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
                     >
-                      {showApiKey ? <EyeOff size={16} /> : <Eye size={16} />}
+                      {showGeminiKey ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
                   <p className="text-xs text-slate-500 mt-2">
-                    Get your API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Google AI Studio</a>. Your key is stored locally and never sent to our servers.
+                    Get your API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Google AI Studio</a>. Required for direct Gemini usage.
+                  </p>
+                </div>
+
+                {/* AISQL API Key Input */}
+                <div className="mb-6">
+                  <div className="flex justify-between items-center mb-2">
+                    <label className="text-sm font-medium text-slate-300 flex items-center gap-2">
+                      <Key size={14} className="text-secondary" />
+                      AISQL API Key
+                      <span className="text-[10px] bg-secondary/20 text-secondary px-1.5 py-0.5 rounded">Coming Soon</span>
+                    </label>
+                    {aisqlApiKey && (
+                      <span className="text-xs text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded">Configured</span>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showAisqlKey ? "text" : "password"}
+                      value={aisqlApiKey}
+                      onChange={(e) => setAisqlApiKey(e.target.value)}
+                      placeholder="Enter your AISQL license key..."
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 pr-10 text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-secondary focus:border-transparent outline-none"
+                    />
+                    <button
+                      onClick={() => setShowAisqlKey(!showAisqlKey)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                    >
+                      {showAisqlKey ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-2">
+                    For AISQL backend with knowledge base features and managed infrastructure. License required (coming soon).
                   </p>
                 </div>
 
@@ -423,6 +499,79 @@ async function fetchData() {
         )}
 
       </div>
+
+      {/* Schema Generator Modal */}
+      {showSchemaGenerator && (
+        <div className="fixed inset-0 bg-background/95 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-surface border border-slate-700 rounded-xl shadow-2xl w-full max-w-lg mx-4">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700">
+              <div className="flex items-center gap-2">
+                <Wand2 size={18} className="text-secondary" />
+                <h3 className="text-lg font-semibold text-white">Generate Zod Schema</h3>
+              </div>
+              <button
+                onClick={() => {
+                  setShowSchemaGenerator(false);
+                  setSchemaError(null);
+                }}
+                className="text-slate-400 hover:text-white transition-colors"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="p-5">
+              <label className="text-sm font-medium text-slate-300 mb-2 block">
+                Describe the data structure you need
+              </label>
+              <textarea
+                value={schemaPrompt}
+                onChange={(e) => setSchemaPrompt(e.target.value)}
+                placeholder="e.g., A user object with name, email, age, and an array of posts with title and content..."
+                className="w-full h-32 bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-secondary focus:border-transparent outline-none resize-none"
+              />
+
+              {schemaError && (
+                <div className="mt-3 p-3 bg-red-500/10 border border-red-500/20 rounded-lg flex items-start gap-2">
+                  <AlertCircle size={16} className="text-red-400 mt-0.5 flex-shrink-0" />
+                  <p className="text-sm text-red-400">{schemaError}</p>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-3 mt-4">
+                <button
+                  onClick={() => {
+                    setShowSchemaGenerator(false);
+                    setSchemaError(null);
+                  }}
+                  className="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleGenerateSchema}
+                  disabled={generatingSchema || !schemaPrompt.trim()}
+                  className={`flex items-center gap-2 px-4 py-2 bg-secondary hover:bg-secondary/90 text-white rounded-lg text-sm font-medium transition-all shadow-lg shadow-secondary/20 ${
+                    generatingSchema || !schemaPrompt.trim() ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
+                >
+                  {generatingSchema ? (
+                    <>
+                      <Loader2 size={16} className="animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={16} />
+                      Generate Schema
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

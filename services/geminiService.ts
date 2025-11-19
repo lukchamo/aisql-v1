@@ -120,6 +120,60 @@ export const simulateApiRequest = async (
   }
 };
 
+export const generateZodSchema = async (
+  prompt: string,
+  apiKey: string,
+  model?: GeminiModel
+): Promise<string> => {
+  try {
+    const ai = getAiClient(apiKey);
+
+    const systemInstruction = `
+      You are a Zod schema generator. Your goal is to create valid, complete Zod schemas based on the user's natural language description.
+
+      Rules:
+      1. ALWAYS start with: import { z } from 'zod';
+      2. ALWAYS export the schema with a descriptive name based on the context (e.g., export const UserSchema, export const OrderSchema).
+      3. Use proper Zod syntax with z.object(), z.string(), z.number(), z.array(), etc.
+      4. Include appropriate validations like .min(), .max(), .email(), .url() when they make sense.
+      5. Add .optional() for fields that are logically optional.
+      6. Use descriptive field names in camelCase.
+      7. For arrays of objects, define the object structure inline.
+      8. Do not include markdown formatting or code blocks.
+      9. Make the schema realistic and practical for API development.
+
+      Example output format:
+      import { z } from 'zod';
+
+      export const ProductSchema = z.object({
+        id: z.string().uuid(),
+        name: z.string().min(1),
+        price: z.number().positive(),
+        inStock: z.boolean()
+      });
+    `;
+
+    const response = await ai.models.generateContent({
+      model: model || 'gemini-2.5-flash',
+      contents: `Generate a complete Zod schema for: ${prompt}`,
+      config: {
+        systemInstruction: systemInstruction,
+        temperature: 0.3,
+      }
+    });
+
+    let text = response.text || "z.object({})";
+
+    // Cleanup markdown if present
+    text = text.replace(/```(typescript|javascript|ts|js)?/g, '').replace(/```/g, '');
+
+    return text.trim();
+  } catch (error: any) {
+    console.error("Schema Generation Error:", error);
+    throw new Error(error.message || "Failed to generate schema");
+  }
+};
+
 export const generateCodeExport = async (
   schema: string,
   type: ExportType,

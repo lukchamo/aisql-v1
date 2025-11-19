@@ -135,7 +135,8 @@ export default function App() {
   const [intent, setIntent] = useState(DEFAULT_INTENT);
   const [schema, setSchema] = useState(DEFAULT_SCHEMA);
   const [contracts, setContracts] = useState<Contract[]>(INITIAL_CONTRACTS);
-  const [apiKey, setApiKey] = useState<string>("");
+  const [geminiApiKey, setGeminiApiKey] = useState<string>("");
+  const [aisqlApiKey, setAisqlApiKey] = useState<string>("");
 
   const handleLoadContract = (contract: Contract) => {
     setSchema(contract.schema);
@@ -264,8 +265,10 @@ export default function App() {
             setIntent={setIntent}
             schema={schema}
             setSchema={setSchema}
-            apiKey={apiKey}
-            setApiKey={setApiKey}
+            geminiApiKey={geminiApiKey}
+            setGeminiApiKey={setGeminiApiKey}
+            aisqlApiKey={aisqlApiKey}
+            setAisqlApiKey={setAisqlApiKey}
           />
         )}
         
@@ -298,7 +301,7 @@ export default function App() {
         isOpen={showExportModal}
         onClose={() => setShowExportModal(false)}
         schema={schema}
-        apiKey={apiKey}
+        apiKey={geminiApiKey}
       />
     </div>
   );
